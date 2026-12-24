@@ -776,8 +776,9 @@
   background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
   color: #ffffff;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1120,8 +1121,9 @@
   border: 1px solid var(--border-strong);
   color: var(--text-accent);
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 12px;
+  font-size: 15.5px;
   font-weight: 700;
+  line-height: 1;
   text-transform: uppercase;
 }
 
