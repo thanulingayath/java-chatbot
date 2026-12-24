@@ -1,0 +1,280 @@
+{
+  "topic": "Core Java",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is Core Java?",
+      "answer": "**Core Java** refers to the fundamental features of Java SE (Standard Edition) used to build general-purpose desktop, console, and backend applications.\n\n### Key Areas of Core Java\n- **Syntax & Fundamentals:** Data types, operators, loops, arrays, and methods\n- **OOP Principles:** Encapsulation, Inheritance, Polymorphism, and Abstraction\n- **Strings & Arrays:** Immutability, String Pool, `StringBuilder`, and `StringBuffer`\n- **Collections & Generics:** `List`, `Set`, `Map`, `Queue`, and type-safe containers\n- **Exception Handling & Multithreading:** `try-catch-finally`, threads, and concurrency\n- **Java 8+ Features:** Lambdas, Streams, `Optional`, and modern Date/Time API\n- **JVM Internals:** Class loading, Heap/Stack memory, and Garbage Collection\n\nCore Java serves as the foundation for **Advanced Java** (JDBC, Servlets, JSP) and enterprise frameworks like **Spring Boot** and **Hibernate**."
+    },
+    {
+      "id": 2,
+      "question": "What is the difference between JDK, JRE, and JVM?",
+      "answer": "These three layers work together to compile and run Java applications:\n\n1. **JVM (Java Virtual Machine):** An abstract engine that loads, verifies, and executes Java **bytecode** (`.class` files). It provides platform independence and handles Garbage Collection and memory management.\n2. **JRE (Java Runtime Environment):** `JVM + Core Libraries` (like `java.lang`, `java.util`). It provides everything required to **run** a compiled Java program, but cannot compile source code.\n3. **JDK (Java Development Kit):** `JRE + Development Tools` (`javac` compiler, `jdb` debugger, `jar`, `javadoc`, `jshell`). Required to **write and compile** Java programs.\n\n*Note:* From Java 11 onward, Oracle/OpenJDK stopped distributing a standalone JRE installer — you install the JDK (or build a custom runtime with `jlink`)."
+    },
+    {
+      "id": 3,
+      "question": "Why is Java platform independent?",
+      "answer": "Java follows the principle **\"Write Once, Run Anywhere\" (WORA)**:\n\n1. You write source code in a `.java` file.\n2. The `javac` compiler translates it into platform-neutral **bytecode** (`.class` file), not native machine code.\n3. Any OS with a compatible **JVM** (Windows, Linux, macOS) translates that bytecode into native machine instructions at runtime using interpretation and **JIT (Just-In-Time)** compilation.\n\n*Important nuance:* Java bytecode is platform independent, **not** the JVM itself — each operating system has its own JVM implementation."
+    },
+    {
+      "id": 4,
+      "question": "What are primitive and non-primitive data types in Java?",
+      "answer": "Java has two categories of data types:\n\n### 1. Primitive Data Types (8 total)\nStored directly as raw values (fast, fixed size, cannot be `null`):\n- **Integers:** `byte` (1B), `short` (2B), `int` (4B), `long` (8B)\n- **Floating-point:** `float` (4B), `double` (8B)\n- **Character:** `char` (2B, Unicode UTF-16)\n- **Boolean:** `boolean` (JVM-dependent, represents `true`/`false`)\n\n### 2. Non-Primitive (Reference) Types\nStore a reference (memory address) pointing to an object on the **Heap**:\n- Examples: `String`, arrays, classes, interfaces, enums, records, and wrapper classes (`Integer`, `Double`).\n- Default value is `null`, and they provide methods."
+    },
+    {
+      "id": 5,
+      "question": "What are wrapper classes, autoboxing, and unboxing in Java?",
+      "answer": "**Wrapper classes** encapsulate primitive types as objects (`int` → `Integer`, `double` → `Double`, `boolean` → `Boolean`, `char` → `Character`, etc.).\n\nThey are required because Java **Collections** and **Generics** work only with objects, not primitives.\n\n- **Autoboxing:** Automatic conversion from primitive to wrapper object.\n- **Unboxing:** Automatic conversion from wrapper object back to primitive.\n\n```java\nInteger num = 42;      // Autoboxing (Integer.valueOf(42))\nint value = num;       // Unboxing (num.intValue())\n\nList<Integer> list = new ArrayList<>();\nlist.add(10);          // Autoboxed to Integer\n```\n\n*Pitfall:* Unboxing a `null` wrapper throws a `NullPointerException`, and excessive boxing inside tight loops adds GC overhead."
+    },
+    {
+      "id": 6,
+      "question": "What is the difference between String, StringBuilder, and StringBuffer?",
+      "answer": "All three represent character sequences, but differ in **mutability** and **thread safety**:\n\n- **`String`:** **Immutable** and thread-safe. Every modification creates a new `String` object. Stored efficiently using the **String Constant Pool**.\n- **`StringBuilder`:** **Mutable** and **not thread-safe**. Fastest choice for building or modifying strings inside a single thread (e.g., inside loops).\n- **`StringBuffer`:** **Mutable** and **thread-safe** (methods are `synchronized`). Slightly slower than `StringBuilder` due to locking overhead.\n\n```java\nStringBuilder sb = new StringBuilder(\"Java\");\nsb.append(\" 21\"); // Modifies the same buffer\nString result = sb.toString();\n```"
+    },
+    {
+      "id": 7,
+      "question": "What is the String Constant Pool and why is String immutable?",
+      "answer": "The **String Constant Pool (SCP)** is a special memory region inside the **Heap** where Java stores unique string literals to save memory.\n\n```java\nString a = \"Java\";\nString b = \"Java\";           // Reuses same object from SCP\nString c = new String(\"Java\"); // Forces a new object on the Heap\n```\n\nHere, `a == b` is `true`, while `a == c` is `false`. Calling `c.intern()` returns the pooled reference.\n\n### Why is `String` Immutable?\n1. **Security:** Strings hold database URLs, usernames, passwords, and file paths — immutability prevents tampering.\n2. **Thread Safety:** Immutable objects can be shared across threads without synchronization.\n3. **HashCode Caching:** `String` caches its `hashCode()`, making it fast and reliable as a `HashMap` key.\n4. **Memory Efficiency:** Enables safe reuse in the String Constant Pool."
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between == and equals() in Java?",
+      "answer": "- **`==` operator:** Compares **values** for primitives, and **memory references (addresses)** for objects.\n- **`equals()` method:** Defined in `Object`, compares logical **content/equality** when overridden (like in `String`, `Integer`, `List`, and custom classes).\n\n```java\nString s1 = new String(\"Hello\");\nString s2 = new String(\"Hello\");\n\nSystem.out.println(s1 == s2);      // false (different objects)\nSystem.out.println(s1.equals(s2)); // true (same characters)\n```\n\n*Best practice:* Always override both `equals()` and `hashCode()` together, and use `Objects.equals(a, b)` to avoid `NullPointerException`."
+    },
+    {
+      "id": 9,
+      "question": "What is the contract between hashCode() and equals() in Java?",
+      "answer": "The `equals()` / `hashCode()` contract is critical for hash-based collections (`HashMap`, `HashSet`, `ConcurrentHashMap`):\n\n1. If `a.equals(b)` is **`true`**, then `a.hashCode() == b.hashCode()` **must** be `true`.\n2. If `a.hashCode() == b.hashCode()`, `a.equals(b)` does **not** have to be `true` (this is a **hash collision**).\n3. Calling `hashCode()` multiple times on an unmodified object must return the same integer within a single execution.\n\n```java\n@Override\npublic boolean equals(Object o) {\n    if (this == o) return true;\n    if (!(o instanceof User u)) return false;\n    return Objects.equals(email, u.email);\n}\n\n@Override\npublic int hashCode() {\n    return Objects.hash(email);\n}\n```\n\nBreaking this contract causes duplicate entries in `HashSet` or failed lookups in `HashMap`."
+    },
+    {
+      "id": 10,
+      "question": "What are the JVM memory areas in Java?",
+      "answer": "When the JVM runs a Java program, it divides memory into several runtime data areas:\n\n1. **Heap Memory (Shared):** Stores all objects and arrays created with `new`. Divided into **Young Generation** (Eden, Survivor S0/S1) and **Old Generation (Tenured)**. Managed by Garbage Collection.\n2. **Stack Memory (Per Thread):** Stores stack frames for method calls — local variables, method parameters, and object references. Throws `StackOverflowError` when exhausted (e.g., infinite recursion).\n3. **Metaspace (Native Memory, Java 8+):** Replaced PermGen; stores class metadata, method bytecode, and static metadata.\n4. **PC Register (Per Thread):** Tracks the address of the currently executing JVM bytecode instruction.\n5. **Native Method Stack (Per Thread):** Supports native (C/C++) methods called via JNI."
+    },
+    {
+      "id": 11,
+      "question": "What is Garbage Collection in Java and how does it work?",
+      "answer": "**Garbage Collection (GC)** is Java's automatic memory management process that reclaims Heap memory occupied by **unreachable objects** (objects with no live reference from GC roots like stack variables or static fields).\n\n### How It Works\n1. **Mark:** Traces reachable objects starting from GC Roots.\n2. **Sweep:** Removes unmarked (dead) objects.\n3. **Compact (optional):** Moves live objects together to eliminate fragmentation.\n\n### Generations & Collectors\n- **Minor GC:** Cleans Young Generation (fast, frequent).\n- **Major/Full GC:** Cleans Old Generation (slower, stop-the-world).\n- Common collectors: **G1GC** (default in Java 9+), **ZGC** (ultra-low latency), **Shenandoah**, and **Parallel GC**.\n\nCalling `System.gc()` is only a *suggestion* — it never guarantees immediate collection."
+    },
+    {
+      "id": 12,
+      "question": "What is the static keyword in Java?",
+      "answer": "The `static` keyword associates a member with the **class itself** rather than any individual object instance. Only one copy exists in memory per class loader.\n\n- **Static variable:** Shared across all instances (e.g., constants or counters).\n- **Static method:** Called via `ClassName.method()`. Cannot directly access non-static instance fields or use `this`/`super`.\n- **Static block:** Runs once when the class is loaded into memory, useful for one-time initialization.\n- **Static nested class:** Can be instantiated without an instance of the outer class.\n\n```java\npublic class Counter {\n    static int count = 0;\n    static { count = 10; }\n    static int getCount() { return count; }\n}\n```"
+    },
+    {
+      "id": 13,
+      "question": "What is the final keyword in Java?",
+      "answer": "The `final` keyword enforces immutability/restriction at three levels:\n\n1. **Final variable:** Can be assigned **only once**. For primitives, the value cannot change; for object references, the reference cannot be reassigned (though the object's internal state may still be mutable).\n2. **Final method:** Cannot be **overridden** by subclasses.\n3. **Final class:** Cannot be **extended/inherited** (examples: `String`, `Integer`, `Math`).\n\n*Tip:* Combine `public static final` for true Java constants."
+    },
+    {
+      "id": 14,
+      "question": "What are the access modifiers in Java?",
+      "answer": "Java provides **4 access levels** to control visibility and support encapsulation:\n\n1. **`private`:** Accessible only within the **same class**.\n2. **Default (package-private, no keyword):** Accessible within the **same package**.\n3. **`protected`:** Accessible within the **same package** and by **subclasses** (even in other packages).\n4. **`public`:** Accessible from **anywhere**.\n\n*Best practice:* Keep fields `private` and expose only the minimal required behavior through `public` methods."
+    },
+    {
+      "id": 15,
+      "question": "What is the difference between this and super keywords?",
+      "answer": "- **`this`:** Refers to the **current class instance**.\n  - Differentiates instance fields from shadowed parameters (`this.name = name;`).\n  - Calls another constructor in the same class (`this(...)`).\n  - Passes the current object as an argument.\n- **`super`:** Refers to the immediate **parent class**.\n  - Accesses parent class methods or hidden fields (`super.display()`).\n  - Invokes the parent constructor (`super(...)`).\n\n*Rule:* Constructor calls `this()` or `super()` must be the **first statement** in a constructor (and you cannot use both in the same constructor)."
+    },
+    {
+      "id": 16,
+      "question": "Is Java pass-by-value or pass-by-reference?",
+      "answer": "Java is **strictly pass-by-value** — always.\n\n- For **primitives:** A copy of the actual value is passed. Modifying it inside a method does not affect the caller.\n- For **objects:** A copy of the **reference value** (memory address) is passed.\n  - Mutating the object's fields via that reference **is** visible to the caller.\n  - Reassigning the parameter (`obj = new User()`) **does not** change which object the caller's variable points to.\n\n```java\nvoid update(User u) {\n    u.setName(\"Alex\");    // Visible outside (same object)\n    u = new User(\"Sam\");  // NOT visible outside (local copy reassigned)\n}\n```"
+    },
+    {
+      "id": 17,
+      "question": "What is a constructor in Java and what are its types?",
+      "answer": "A **constructor** is a special block used to initialize a newly created object. It has the **same name as the class** and **no return type**.\n\n### Types of Constructors\n1. **Default Constructor:** Automatically provided by the compiler with no parameters *only if* you write no constructors yourself.\n2. **No-Arg Constructor:** Explicitly defined with zero parameters.\n3. **Parameterized Constructor:** Accepts arguments to initialize fields.\n4. **Copy Constructor:** Takes another object of the same class to copy its fields.\n\nConstructors can be **overloaded** and chained with `this()`, cannot be `static`, `final`, or `abstract`, and are **not inherited** (though subclasses call them via `super()`)."
+    },
+    {
+      "id": 18,
+      "question": "What are lambda expressions and functional interfaces in Java 8?",
+      "answer": "A **functional interface** has **exactly one abstract method** (annotated optionally with `@FunctionalInterface`). A **lambda expression** is a concise inline implementation of that interface.\n\n```java\n@FunctionalInterface\ninterface Calculator {\n    int compute(int a, int b);\n}\n\nCalculator add = (a, b) -> a + b;\nSystem.out.println(add.compute(5, 3)); // 8\n```\n\n### Built-in Functional Interfaces (`java.util.function`)\n- **`Predicate<T>`:** `T -> boolean` (filtering)\n- **`Function<T, R>`:** `T -> R` (transforming)\n- **`Consumer<T>`:** `T -> void` (side effects, printing)\n- **`Supplier<T>`:** `() -> T` (lazy creation)\n- **`BiFunction<T, U, R>`:** `(T, U) -> R`"
+    },
+    {
+      "id": 19,
+      "question": "What is the Java Stream API?",
+      "answer": "The **Stream API** (Java 8) lets you process collections declaratively using pipelines of **intermediate** (lazy) and **terminal** operations without mutating the source collection.\n\n```java\nList<String> result = names.stream()\n    .filter(n -> n.startsWith(\"A\"))   // Intermediate\n    .map(String::toUpperCase)         // Intermediate\n    .sorted()                         // Intermediate\n    .toList();                        // Terminal\n```\n\n### Key Concepts\n- **Intermediate ops:** `filter`, `map`, `flatMap`, `distinct`, `sorted`, `limit` (return a new `Stream`).\n- **Terminal ops:** `collect`, `toList`, `forEach`, `reduce`, `count`, `findFirst`, `anyMatch`.\n- Streams are **single-use** — once consumed by a terminal operation, a stream cannot be reused.\n- Use `parallelStream()` carefully for CPU-bound work on large datasets."
+    },
+    {
+      "id": 20,
+      "question": "What is Optional in Java?",
+      "answer": "`Optional<T>` (Java 8) is a container object that may or may not contain a non-null value, designed to express absent return values explicitly and reduce `NullPointerException`.\n\n```java\nOptional<User> user = findByEmail(email);\nString name = user\n    .map(User::getName)\n    .orElse(\"Guest\");\n```\n\n### Common Methods\n- `Optional.of(val)` (throws if null) vs `Optional.ofNullable(val)` (safe)\n- `orElse(defaultVal)` vs `orElseGet(() -> compute())` (lazy)\n- `orElseThrow(() -> new NotFoundException())`\n- `ifPresent(...)`, `map(...)`, `flatMap(...)`, `filter(...)`\n\n*Best practice:* Use `Optional` mainly for **method return types**, not entity fields or method parameters."
+    },
+    {
+      "id": 21,
+      "question": "What is the difference between map() and flatMap() in Java Streams?",
+      "answer": "- **`map()`:** Transforms each element **1-to-1** (e.g., `Stream<String>` → `Stream<Integer>`).\n- **`flatMap()`:** Transforms each element into a **stream** and **flattens** the nested structure into a single stream (**1-to-many**).\n\n```java\nList<List<Integer>> nested = List.of(List.of(1, 2), List.of(3, 4));\nList<Integer> flat = nested.stream()\n    .flatMap(List::stream)\n    .toList(); // [1, 2, 3, 4]\n```"
+    },
+    {
+      "id": 22,
+      "question": "What are Generics in Java?",
+      "answer": "**Generics** allow classes, interfaces, and methods to operate on parameterized types, providing **compile-time type safety** and eliminating unsafe casts.\n\n```java\npublic class Box<T> {\n    private T value;\n    public void set(T value) { this.value = value; }\n    public T get() { return value; }\n}\n```\n\n### Wildcards (PECS Rule)\n- **`? extends T` (Upper bound):** Producer — safe to **read** as `T`.\n- **`? super T` (Lower bound):** Consumer — safe to **write** `T`.\n- **`?` (Unbounded):** Unknown type.\n\nJava implements generics via **type erasure**, so generic type information is removed at runtime (you cannot write `new T()` or `list instanceof List<String>`)."
+    },
+    {
+      "id": 23,
+      "question": "What are Records in Java?",
+      "answer": "Introduced in Java 16, a **`record`** is a concise, immutable data carrier class. The compiler automatically generates `private final` fields, a canonical constructor, getter methods (`name()` instead of `getName()`), `equals()`, `hashCode()`, and `toString()`.\n\n```java\npublic record UserDTO(Long id, String name, String email) {}\n```\n\nIdeal for **DTOs**, API responses, and value objects. Records cannot extend another class (they implicitly extend `java.lang.Record`), though they can implement interfaces and define compact constructors for validation."
+    },
+    {
+      "id": 24,
+      "question": "What are Sealed Classes in Java?",
+      "answer": "Finalized in Java 17, **sealed classes and interfaces** restrict which classes are allowed to extend or implement them using the `permits` keyword.\n\n```java\npublic sealed interface Shape permits Circle, Rectangle {}\npublic final class Circle implements Shape {}\npublic final class Rectangle implements Shape {}\n```\n\nPermitted subclasses must declare themselves as `final`, `sealed`, or `non-sealed`. Sealed hierarchies pair powerfully with **pattern matching in `switch`** for exhaustive type handling."
+    },
+    {
+      "id": 25,
+      "question": "How do you create an immutable class in Java?",
+      "answer": "Follow these 5 steps to make a class truly immutable:\n\n1. Declare the class **`final`** so it cannot be subclassed.\n2. Make all fields **`private final`**.\n3. Do **not** provide setter methods.\n4. Initialize all fields through the constructor (making **defensive copies** of mutable inputs like `List` or `Date`).\n5. Return **defensive copies** (or unmodifiable views like `List.copyOf(...)`) from getters of mutable fields.\n\n```java\npublic final class Student {\n    private final String name;\n    private final List<String> skills;\n\n    public Student(String name, List<String> skills) {\n        this.name = name;\n        this.skills = List.copyOf(skills);\n    }\n    public String getName() { return name; }\n    public List<String> getSkills() { return skills; }\n}\n```"
+    },
+    {
+      "id": 26,
+      "question": "What is Serialization and Deserialization in Java?",
+      "answer": "- **Serialization:** Converting a Java object into a **byte stream** so it can be saved to a file, cached, or sent over a network.\n- **Deserialization:** Reconstructing the Java object from that byte stream.\n\nA class opts in by implementing the marker interface `Serializable` and defining a `serialVersionUID`.\n\n- Mark fields **`transient`** to exclude them from serialization (e.g., passwords).\n- `static` fields belong to the class and are not serialized.\n- Modern APIs usually prefer **JSON** (Jackson/Gson) over Java native serialization for security and interoperability."
+    },
+    {
+      "id": 27,
+      "question": "What is Reflection in Java?",
+      "answer": "**Reflection** (`java.lang.reflect`) allows a running Java program to inspect and manipulate classes, methods, fields, constructors, and annotations dynamically at runtime.\n\n```java\nClass<?> clazz = Class.forName(\"com.example.User\");\nMethod[] methods = clazz.getDeclaredMethods();\n```\n\nFrameworks like **Spring**, **Hibernate**, **Jackson**, and **JUnit** rely heavily on reflection for dependency injection, ORM mapping, JSON serialization, and running test methods. Avoid excessive reflection in hot paths because it bypasses compile-time checks and carries performance overhead."
+    },
+    {
+      "id": 28,
+      "question": "What are Annotations in Java?",
+      "answer": "**Annotations** attach structured metadata to classes, methods, fields, or parameters without altering code behavior directly. Compilers, build tools, and frameworks act on them.\n\n- **Built-in:** `@Override`, `@Deprecated`, `@SuppressWarnings`, `@FunctionalInterface`\n- **Meta-annotations:** `@Target` (where it applies), `@Retention` (`SOURCE`, `CLASS`, `RUNTIME`), `@Documented`, `@Inherited`\n- **Framework examples:** `@SpringBootApplication`, `@RestController`, `@Entity`, `@Autowired`, `@Test`"
+    },
+    {
+      "id": 29,
+      "question": "What is an Enum in Java?",
+      "answer": "An **`enum`** defines a fixed set of type-safe constants. Internally, an enum is a special class extending `java.lang.Enum` and can have fields, constructors (implicitly `private`), and methods.\n\n```java\npublic enum Role {\n    USER(\"Standard\"),\n    ADMIN(\"Administrator\");\n\n    private final String label;\n    Role(String label) { this.label = label; }\n    public String getLabel() { return label; }\n}\n```\n\nEnums are safe to compare with `==`, work seamlessly in `switch`, and provide useful methods like `values()`, `valueOf()`, and `name()`."
+    },
+    {
+      "id": 30,
+      "question": "What is the difference between Java IO and NIO?",
+      "answer": "- **Java IO (`java.io`):** **Stream-oriented** and **blocking**. Data is read byte-by-byte or character-by-character (`InputStream`, `BufferedReader`, `File`). Simple for small/sequential file tasks.\n- **Java NIO (`java.nio`):** **Buffer- and channel-oriented**, supports **non-blocking** multiplexed I/O via `Selector`, and offers modern file utilities (`Path`, `Files`).\n\n```java\nString text = Files.readString(Path.of(\"notes.txt\"));\n```\n\n*Tip:* Always use `try-with-resources` with file streams to prevent resource leaks."
+    },
+    {
+      "id": 31,
+      "question": "Why is the main() method declared public static void in Java?",
+      "answer": "Every modifier in `public static void main(String[] args)` has a specific purpose:\n\n- **`public`:** So the JVM can invoke it from outside the class/package.\n- **`static`:** So the JVM can call it **without creating an object** of the class first.\n- **`void`:** It returns nothing to the JVM (exit codes are sent with `System.exit(code)`).\n- **`String[] args`:** Holds command-line arguments passed when launching the program.\n\n*Note:* From Java 21+ (preview/finalized in newer releases), simplified instance `main()` methods are also supported for concise scripts."
+    },
+    {
+      "id": 32,
+      "question": "What is the difference between && and & (and || vs |) in Java?",
+      "answer": "- **`&&` and `||` (Logical Short-Circuit):** Evaluate only **boolean** expressions. If the left side already determines the result (`false && ...` or `true || ...`), the right side is **not executed** — preventing `NullPointerException`.\n- **`&` and `|` (Bitwise / Non-Short-Circuit):** On integers, operate bit-by-bit. On booleans, **always evaluate both sides**.\n\n```java\nif (user != null && user.isActive()) { // Safe short-circuit\n    // ...\n}\n```"
+    },
+    {
+      "id": 33,
+      "question": "What is the difference between widening and narrowing type casting?",
+      "answer": "- **Widening (Implicit):** Smaller type → larger compatible type (`byte → short → int → long → float → double`). Automatic and lossless in range.\n- **Narrowing (Explicit):** Larger type → smaller type (`double → int`). Requires an explicit cast `(int) price` and can **truncate** decimals or overflow."
+    },
+    {
+      "id": 34,
+      "question": "What is the difference between >> and >>> shift operators?",
+      "answer": "- **`>>` (Signed Right Shift):** Preserves the **sign bit** (fills leftmost bits with `1` for negative numbers, `0` for positive).\n- **`>>>` (Unsigned Right Shift):** Always fills leftmost bits with **`0`**, regardless of sign."
+    },
+    {
+      "id": 35,
+      "question": "What are Text Blocks in Java?",
+      "answer": "Finalized in **Java 15**, **Text Blocks** (`\"\"\" ... \"\"\"`) let you write clean multi-line strings (SQL, JSON, HTML, prompts) without escaping quotes or adding `\\n` concatenations.\n\n```java\nString sql = \"\"\"\n    SELECT id, name\n    FROM users\n    WHERE active = true\n    \"\"\";\n```"
+    },
+    {
+      "id": 36,
+      "question": "What are Switch Expressions and yield in Java?",
+      "answer": "Finalized in **Java 14**, **switch expressions** return a value, use arrow labels (`->`) with **no accidental fall-through**, and verify exhaustiveness at compile time.\n\n```java\nString type = switch (day) {\n    case \"SAT\", \"SUN\" -> \"Weekend\";\n    default -> {\n        yield \"Weekday\";\n    }\n};\n```"
+    },
+    {
+      "id": 37,
+      "question": "What is Pattern Matching for instanceof and switch?",
+      "answer": "Pattern matching removes redundant casting after type checks:\n\n```java\nif (obj instanceof String s && !s.isBlank()) {\n    System.out.println(s.toUpperCase());\n}\n```\n\nIn Java 21+, `switch` supports type patterns, guarded `when` clauses, `null` cases, and exhaustive matching over **sealed classes**."
+    },
+    {
+      "id": 38,
+      "question": "What is the var keyword (local variable type inference) in Java 10?",
+      "answer": "`var` lets the compiler **infer** the static type of a **local variable** from its initializer — Java remains **100% statically typed**.\n\n```java\nvar users = new ArrayList<String>(); // Inferred as ArrayList<String>\n```\n\nCannot be used for fields, method parameters, return types, or uninitialized/`null` variables."
+    },
+    {
+      "id": 39,
+      "question": "Why should you use BigDecimal instead of double for money?",
+      "answer": "`double` and `float` use binary floating-point (IEEE 754) and **cannot accurately represent many decimal fractions**:\n\n- `0.1 + 0.2` evaluates to `0.30000000000000004`!\n\nUse **`BigDecimal`** initialized with a **`String`** (not `double`) for financial calculations:\n\n```java\nBigDecimal a = new BigDecimal(\"0.1\");\nBigDecimal b = new BigDecimal(\"0.2\");\nBigDecimal sum = a.add(b); // Exact 0.3\n```"
+    },
+    {
+      "id": 40,
+      "question": "What is the Java Date and Time API (java.time)?",
+      "answer": "Introduced in **Java 8** (`java.time`) to replace buggy mutable `Date`/`Calendar`, all `java.time` classes are **immutable and thread-safe**:\n\n- **`LocalDate`:** Date only (`2026-12-24`)\n- **`LocalTime`:** Time only (`14:30:00`)\n- **`LocalDateTime`:** Date + time without timezone\n- **`ZonedDateTime`:** Date + time **with timezone**\n- **`Instant`:** UTC machine timestamp (ideal for DB columns/APIs)\n- **`Duration`:** Time-based gap (seconds/nanos) vs **`Period`:** Date-based gap (years/months/days)"
+    },
+    {
+      "id": 41,
+      "question": "What are method references (::) in Java 8?",
+      "answer": "Method references are concise shorthand for lambdas that simply call an existing method. **4 kinds:**\n\n1. Static method: `Integer::parseInt`\n2. Instance method of a specific object: `System.out::println`\n3. Instance method of an arbitrary object of a type: `String::toUpperCase`\n4. Constructor reference: `ArrayList::new`"
+    },
+    {
+      "id": 42,
+      "question": "What are common Collectors methods in Java Streams?",
+      "answer": "`Collectors` converts a stream into collections or summaries:\n\n- `toList()`, `toSet()`, `toMap(k, v)`\n- `joining(\", \")` — concatenates strings\n- `groupingBy(User::getRole)` — builds `Map<Role, List<User>>`\n- `partitioningBy(u -> u.getAge() >= 18)` — splits into `true`/`false` map\n- `counting()`, `summingInt()`, `averagingDouble()`, `summarizingInt()`"
+    },
+    {
+      "id": 43,
+      "question": "What is the difference between reduce() and collect() in Streams?",
+      "answer": "- **`reduce()`:** Combines elements into a single **immutable** result (e.g., sum, max, string fold).\n- **`collect()`:** Performs **mutable reduction** into a container (`List`, `Set`, `Map`, `StringBuilder`) — much faster for building collections."
+    },
+    {
+      "id": 44,
+      "question": "What is the ClassLoader hierarchy in Java?",
+      "answer": "ClassLoaders dynamically load `.class` bytecode into the JVM using the **parent delegation model**:\n\n1. **Bootstrap ClassLoader:** Loads core JDK classes (`java.lang.*`, `java.util.*`).\n2. **Platform (Extension) ClassLoader:** Loads standard JDK platform modules.\n3. **Application (System) ClassLoader:** Loads classes from your app's `classpath` / JARs.\n\nParent delegation prevents malicious user code from replacing core classes like `java.lang.String`."
+    },
+    {
+      "id": 45,
+      "question": "What is the JIT (Just-In-Time) compiler in Java?",
+      "answer": "The **JIT compiler** inside HotSpot JVM boosts performance by identifying frequently executed **\"hot\" bytecode methods** at runtime and compiling them directly into optimized **native machine code** (inlining, loop unrolling, escape analysis). HotSpot uses tiered compilation: **C1** (fast startup) + **C2** (peak optimization)."
+    },
+    {
+      "id": 46,
+      "question": "What are Strong, Soft, Weak, and Phantom references in Java?",
+      "answer": "- **Strong (default):** Normal `Object o = new Object();` — never collected while reachable.\n- **Soft (`SoftReference`):** Collected only when the JVM is **low on memory** (useful for memory-sensitive caches).\n- **Weak (`WeakReference`):** Collected on the **next GC cycle** once no strong reference exists (used in `WeakHashMap`).\n- **Phantom (`PhantomReference`):** Used for post-mortem cleanup tracking (safer replacement for `finalize()`)."
+    },
+    {
+      "id": 47,
+      "question": "What are the four types of nested/inner classes in Java?",
+      "answer": "1. **Static Nested Class (`static class`):** No reference to outer instance; instantiated directly (`new Outer.Nested()`).\n2. **Member Inner Class:** Associated with an outer instance; can access outer `private` members.\n3. **Local Inner Class:** Defined inside a method body.\n4. **Anonymous Inner Class:** Unnamed inline subclass/implementation (often replaced by **lambdas** for functional interfaces)."
+    },
+    {
+      "id": 48,
+      "question": "Why must local variables referenced inside a lambda be effectively final?",
+      "answer": "Local variables live on a thread's **Stack**, which may disappear before the lambda executes (especially in async/parallel streams). Java captures a **copy** of the variable's value — requiring it to be `final` or **effectively final** (never reassigned) prevents confusing race conditions and stale-copy bugs."
+    },
+    {
+      "id": 49,
+      "question": "What is the difference between transient and volatile?",
+      "answer": "- **`transient`:** Applies to **serialization** — tells Java to skip saving this field to byte streams (e.g., sensitive passwords or derived fields).\n- **`volatile`:** Applies to **multithreading** — guarantees cross-thread visibility of writes via main memory and prevents instruction reordering."
+    },
+    {
+      "id": 50,
+      "question": "What is serialVersionUID in Java?",
+      "answer": "`serialVersionUID` is a version number (`private static final long serialVersionUID = 1L;`) used during **deserialization** to confirm the sender and receiver classes are compatible. If mismatched, Java throws **`InvalidClassException`**."
+    },
+    {
+      "id": 51,
+      "question": "What is varargs (...) in Java?",
+      "answer": "**Varargs** lets a method accept zero or more arguments of a type, treated internally as an array:\n\n```java\nint sum(int... nums) {\n    return Arrays.stream(nums).sum();\n}\n```\n\nRules: A method may have **at most one** varargs parameter, and it must be the **last** parameter."
+    },
+    {
+      "id": 52,
+      "question": "What is StringJoiner and String.formatted() in Java?",
+      "answer": "- **`StringJoiner` (Java 8):** Joins strings cleanly with a delimiter, optional prefix, and suffix (e.g., `new StringJoiner(\", \", \"[\", \"]\")`).\n- **`\"Hello %s!\".formatted(name)` (Java 15):** Cleaner instance alternative to `String.format(...)`, works great with Text Blocks."
+    },
+    {
+      "id": 53,
+      "question": "What is the difference between intern() and new String()?",
+      "answer": "- **`new String(\"abc\")`:** Always forces a **new distinct object** on the Heap.\n- **`str.intern()`:** Checks the **String Constant Pool** — returns the existing pooled literal if present, or adds it to the pool and returns that canonical reference."
+    },
+    {
+      "id": 54,
+      "question": "What is the difference between Array.length, String.length(), and Collection.size()?",
+      "answer": "- **Array:** `arr.length` (**final field**, no parentheses)\n- **`String`:** `str.length()` (**method** returning UTF-16 char count)\n- **Collections (`List`, `Set`, `Map`):** `list.size()` (**method** returning element count)"
+    },
+    {
+      "id": 55,
+      "question": "What are helpful java.util.Objects methods?",
+      "answer": "- `Objects.equals(a, b)` — null-safe equality check\n- `Objects.hash(a, b)` — builds composite `hashCode()`\n- `Objects.requireNonNull(obj, \"msg\")` — fast null guard throwing `NullPointerException`\n- `Objects.isNull(x)` / `Objects.nonNull(x)` — clean predicates for Streams\n- `Objects.requireNonNullElse(x, defaultVal)` — fallback value if null"
+    }
+  ]
+}

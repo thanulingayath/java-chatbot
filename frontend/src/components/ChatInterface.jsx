@@ -23,6 +23,7 @@ import {
   BookOpen,
   X,
 } from 'lucide-react';
+import { getOfflineAnswer } from '../utils/offlineKnowledge';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
@@ -398,9 +399,23 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openTopic, setOpenTopic] = useState('core-java');
   const [copiedId, setCopiedId] = useState(null);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
 
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -453,7 +468,29 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
 
     setMessages((prev) => [...prev, userMsg]);
     setRecentPrompts((prev) => [trimmed, ...prev.filter((p) => p !== trimmed)].slice(0, 6));
+
+    // When offline, answer immediately from the bundled local knowledge base
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: getOfflineAnswer(trimmed),
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          source: 'Local KB',
+        },
+      ]);
+      textareaRef.current?.focus();
+      return;
+    }
+
     setLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/chat`, {
@@ -462,6 +499,7 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ question: trimmed }),
+        signal: controller.signal,
       });
 
       if (!response.ok) throw new Error('Server error');
@@ -473,9 +511,7 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
         {
           id: Date.now() + 1,
           sender: 'bot',
-          text:
-            data.answer ||
-            'I can help with Core Java, OOP, Collections, Multithreading, Exception Handling, JDBC, SQL, PostgreSQL, Servlets, JSP, Hibernate, JPA, Spring Framework, and Spring Boot.',
+          text: data.answer || getOfflineAnswer(trimmed),
           timestamp: new Date().toLocaleTimeString([], {
             hour: '2-digit',
             minute: '2-digit',
@@ -483,20 +519,22 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
         },
       ]);
     } catch {
+      // Network dropped, no real internet, or backend unreachable: serve from local KB
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           sender: 'bot',
-          text: `Unable to reach the backend server at ${API_BASE_URL}. Please make sure the server is running and try again.`,
+          text: getOfflineAnswer(trimmed),
           timestamp: new Date().toLocaleTimeString([], {
             hour: '2-digit',
             minute: '2-digit',
           }),
-          isError: true,
+          source: 'Local KB',
         },
       ]);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
       textareaRef.current?.focus();
     }
@@ -675,9 +713,11 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
             </button>
             <div className="topbar-title-group">
               <span className="topbar-title">Java AI Assistant</span>
-              <span className="status-pill">
+              <span className={`status-pill ${!isOnline ? 'status-pill--offline' : ''}`}>
                 <span className="status-dot" />
-                <span className="status-label">Online · KB + Gemini</span>
+                <span className="status-label">
+                  {isOnline ? 'Online · KB + Gemini' : 'Offline · Local KB'}
+                </span>
               </span>
             </div>
           </div>
@@ -779,6 +819,7 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
                         </div>
                         <div className="msg-meta">
                           <span>{msg.timestamp}</span>
+                          {msg.source && <span className="source-tag">{msg.source}</span>}
                           {!isUser && !msg.isError && (
                             <button
                               type="button"

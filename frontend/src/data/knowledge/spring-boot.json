@@ -1,0 +1,225 @@
+{
+  "topic": "Spring Framework & Spring Boot",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is Spring Framework and what is the difference between Spring and Spring Boot?",
+      "answer": "**Spring Framework** is a comprehensive Java application framework built around **IoC / Dependency Injection**, AOP, MVC, Security, and data access.\n\n**Spring Boot** is built *on top of* Spring Framework to eliminate boilerplate setup:\n\n| Feature | Spring Framework | Spring Boot |\n| :--- | :--- | :--- |\n| **Configuration** | Manual XML / heavy Java config | **Auto-configuration** + sensible defaults |\n| **Dependencies** | Manage compatible versions manually | **Starters** (`spring-boot-starter-*`) |\n| **Server** | Deploy WAR to external Tomcat | **Embedded Tomcat/Jetty/Undertow** (runnable JAR) |\n| **Monitoring** | Manual setup | Built-in **Actuator** (`/actuator/health`) |"
+    },
+    {
+      "id": 2,
+      "question": "What is Inversion of Control (IoC) and Dependency Injection (DI)?",
+      "answer": "- **IoC (Inversion of Control):** Instead of your classes creating their own dependencies with `new`, the **Spring IoC Container** creates, configures, and manages object (**Bean**) lifecycles.\n- **DI (Dependency Injection):** The pattern Spring uses to supply dependencies to a class from outside — promoting **loose coupling** and easy **unit testing**.\n\n### Three Types of DI\n1. **Constructor Injection *(recommended)*:** Supports `final` fields, guarantees required dependencies are present, and prevents circular confusion.\n2. **Setter Injection:** Good for optional dependencies.\n3. **Field Injection (`@Autowired` on field):** Discouraged — harder to test outside Spring and hides dependencies."
+    },
+    {
+      "id": 3,
+      "question": "What is the difference between BeanFactory and ApplicationContext?",
+      "answer": "- **`BeanFactory`:** The basic root IoC container; instantiates beans lazily on demand.\n- **`ApplicationContext` *(standard)*:** Extends `BeanFactory` and adds **eager singleton initialization** at startup (catching misconfigurations early), **AOP integration**, **event publishing**, **internationalization (i18n)**, and environment/profile support."
+    },
+    {
+      "id": 4,
+      "question": "What are Spring Bean scopes?",
+      "answer": "1. **`singleton` *(default)*:** **One shared instance** per Spring `ApplicationContext` (keep singleton beans stateless!).\n2. **`prototype`:** A **new instance** every time the bean is requested.\n3. **`request`:** One instance per HTTP request (web apps).\n4. **`session`:** One instance per HTTP user session.\n5. **`application`:** One instance per `ServletContext`.\n6. **`websocket`:** One instance per WebSocket session."
+    },
+    {
+      "id": 5,
+      "question": "What is the Spring Bean lifecycle?",
+      "answer": "1. **Instantiation:** Spring creates the bean instance.\n2. **Dependency Injection:** Injects constructor/setter dependencies.\n3. **Aware Interfaces:** Calls `BeanNameAware`, `ApplicationContextAware`, etc.\n4. **`BeanPostProcessor.postProcessBeforeInitialization()`**\n5. **Initialization:** `@PostConstruct` → `InitializingBean.afterPropertiesSet()` → custom `initMethod`.\n6. **`BeanPostProcessor.postProcessAfterInitialization()`** *(AOP/Transactional proxies are wrapped here!)*\n7. **Ready for use** in the application.\n8. **Destruction (on shutdown):** `@PreDestroy` → `DisposableBean.destroy()` → custom `destroyMethod`."
+    },
+    {
+      "id": 6,
+      "question": "What is the difference between @Component, @Service, @Repository, @Controller, and @RestController?",
+      "answer": "All are **stereotype annotations** detected by `@ComponentScan`:\n\n- **`@Component`:** Generic Spring-managed bean.\n- **`@Service`:** Business logic layer (semantic clarity).\n- **`@Repository`:** Data access layer — also enables automatic **exception translation** from JDBC/JPA exceptions into Spring's `DataAccessException`.\n- **`@Controller`:** Traditional MVC controller returning view names (e.g., Thymeleaf/JSP).\n- **`@RestController`:** `@Controller + @ResponseBody` — serializes return values directly to **JSON/XML** (used for REST APIs)."
+    },
+    {
+      "id": 7,
+      "question": "What does @SpringBootApplication do?",
+      "answer": "`@SpringBootApplication` is a convenience meta-annotation combining **3 annotations**:\n\n1. **`@SpringBootConfiguration`:** Marks the class as a Spring `@Configuration` source.\n2. **`@EnableAutoConfiguration`:** Automatically configures beans based on classpath JARs and properties (e.g., sees PostgreSQL + JPA → configures `DataSource` and `EntityManagerFactory`).\n3. **`@ComponentScan`:** Scans the current package and all sub-packages for `@Component`, `@Service`, `@Repository`, `@RestController`, etc.\n\n*Tip:* Place your main class in the **root package** so component scanning finds everything."
+    },
+    {
+      "id": 8,
+      "question": "How does Spring Boot Auto-Configuration work?",
+      "answer": "Spring Boot reads auto-configuration candidate classes listed under `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and evaluates **conditional annotations** before registering beans:\n\n- `@ConditionalOnClass` — only if a library is on the classpath\n- `@ConditionalOnMissingBean` — only if **you** haven't defined your own bean (so your custom config always wins!)\n- `@ConditionalOnProperty` — only if a property matches\n\nRun with `--debug` to see the exact **Conditions Evaluation Report**."
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between @Configuration + @Bean and @Component?",
+      "answer": "- **`@Component`:** Put on **your own classes** for automatic discovery via component scanning.\n- **`@Configuration` + `@Bean`:** Used to register and configure beans **explicitly in Java** — essential for **third-party library classes** you don't own (e.g., `BCryptPasswordEncoder`, `RestClient`, `ObjectMapper`, `CorsConfigurationSource`)."
+    },
+    {
+      "id": 10,
+      "question": "What is the difference between @Autowired, @Qualifier, and @Primary?",
+      "answer": "- **`@Autowired`:** Tells Spring to inject a matching bean (optional on a class with a **single constructor**).\n- **`@Qualifier(\"beanName\")`:** Picks a **specific** bean when multiple beans implement the same interface (prevents `NoUniqueBeanDefinitionException`).\n- **`@Primary`:** Marks one implementation as the **default** choice when no `@Qualifier` is specified."
+    },
+    {
+      "id": 11,
+      "question": "What are Spring Boot Starters?",
+      "answer": "**Starters** are curated Maven/Gradle dependency descriptors bundling everything needed for a capability with compatible versions:\n\n- `spring-boot-starter-webmvc` / `web` — REST APIs, Jackson, embedded Tomcat\n- `spring-boot-starter-data-jpa` — Hibernate, Spring Data JPA, HikariCP\n- `spring-boot-starter-security` — Authentication, authorization, BCrypt, CORS/CSRF\n- `spring-boot-starter-validation` — Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@Email`)\n- `spring-boot-starter-actuator` — Health checks and metrics\n- `spring-boot-starter-test` — JUnit 5, Mockito, AssertJ, MockMvc"
+    },
+    {
+      "id": 12,
+      "question": "How does Spring MVC request processing work (DispatcherServlet)?",
+      "answer": "`DispatcherServlet` acts as the **Front Controller**:\n\n1. Client sends HTTP request → **`DispatcherServlet`** receives it.\n2. **`HandlerMapping`** locates the matching `@RestController` / `@Controller` method.\n3. **`HandlerAdapter`** invokes the method (deserializing JSON via Jackson `@RequestBody` and validating with `@Valid`).\n4. Controller calls `@Service` → `@Repository` → PostgreSQL.\n5. For REST APIs, `HttpMessageConverter` (Jackson) serializes the return object into **JSON** and sends the HTTP response with status code."
+    },
+    {
+      "id": 13,
+      "question": "What is the difference between @PathVariable, @RequestParam, and @RequestBody?",
+      "answer": "- **`@PathVariable`:** Extracts values from the **URL path** — `GET /api/users/42` → `@PathVariable Long id`.\n- **`@RequestParam`:** Extracts **query parameters** — `GET /api/users?role=admin&page=1` → `@RequestParam String role`.\n- **`@RequestBody`:** Deserializes the **HTTP request body** (JSON) into a Java object/DTO — `POST /api/users` → `@Valid @RequestBody RegisterRequest req`.\n- **`@RequestHeader`:** Reads HTTP headers (e.g., `Authorization`)."
+    },
+    {
+      "id": 14,
+      "question": "How do you handle exceptions globally in Spring Boot REST APIs?",
+      "answer": "Use **`@RestControllerAdvice`** with **`@ExceptionHandler`** methods to centralize error formatting and return clean JSON + proper HTTP status codes:\n\n```java\n@RestControllerAdvice\npublic class GlobalExceptionHandler {\n    @ExceptionHandler(UserNotFoundException.class)\n    public ResponseEntity<Map<String, String>> handleNotFound(UserNotFoundException ex) {\n        return ResponseEntity.status(HttpStatus.NOT_FOUND)\n                .body(Map.of(\"error\", ex.getMessage()));\n    }\n}\n```"
+    },
+    {
+      "id": 15,
+      "question": "What is AOP (Aspect-Oriented Programming) in Spring?",
+      "answer": "**AOP** modularizes **cross-cutting concerns** (logging, security, transactions, metrics) separately from business logic using dynamic proxies.\n\n### Core Terms\n- **Aspect:** Module containing cross-cutting behavior (`@Aspect`).\n- **JoinPoint:** A point during execution (in Spring AOP, a method call).\n- **Pointcut:** Expression selecting which join points to intercept.\n- **Advice:** Action taken (`@Before`, `@After`, `@AfterReturning`, `@AfterThrowing`, **`@Around`**).\n\nSpring's **`@Transactional`**, **`@Cacheable`**, and **`@Async`** are all powered by AOP proxies!"
+    },
+    {
+      "id": 16,
+      "question": "How does Spring Security work in Spring Boot?",
+      "answer": "Spring Security protects endpoints via a chain of servlet filters configured with a **`SecurityFilterChain`** `@Bean`:\n\n- **Authentication:** Verifies *who* you are (e.g., BCrypt password check, JWT, OAuth2).\n- **Authorization:** Verifies *what* you can access (`requestMatchers`, `hasRole(\"ADMIN\")`, `@PreAuthorize`).\n- **CORS:** Allows trusted frontend origins (e.g., Vercel URL via `CorsConfigurationSource`).\n- **CSRF:** Protects cookie/session forms (often disabled for stateless JWT/token REST APIs).\n- **Password Hashing:** Always use **`BCryptPasswordEncoder`** — never store plaintext passwords."
+    },
+    {
+      "id": 17,
+      "question": "What is the difference between Session-based auth and JWT authentication?",
+      "answer": "- **Session-Based Auth:** Server stores session data in memory/Redis and sends a session cookie (`JSESSIONID`) to the browser. Easy to revoke, stateful.\n- **JWT (JSON Web Token):** **Stateless** signed token (`header.payload.signature`) sent in `Authorization: Bearer <token>`. Scales effortlessly across microservices/SPAs without server session storage, though immediate revocation requires short expiry + refresh tokens or a denylist."
+    },
+    {
+      "id": 18,
+      "question": "What are Spring Profiles and externalized configuration?",
+      "answer": "**Spring Profiles** (`dev`, `test`, `prod`) let you swap settings per environment (`application-dev.properties`, `application-prod.properties`) activated via `SPRING_PROFILES_ACTIVE=prod`.\n\nExternalize secrets using environment variables (`${DB_PASSWORD}`, `${GEMINI_API_KEY}`) — **never commit real credentials** to Git! Use `@ConfigurationProperties(prefix = \"...\")` for type-safe grouped settings."
+    },
+    {
+      "id": 19,
+      "question": "What is Spring Boot Actuator?",
+      "answer": "**Actuator** (`spring-boot-starter-actuator`) exposes production-ready monitoring endpoints:\n\n- **`/actuator/health`** — app & database health (ideal for Render/Kubernetes probes)\n- **`/actuator/info`** — build/version metadata\n- **`/actuator/metrics`** — JVM memory, GC, CPU, HTTP timings\n\n*Security tip:* Expose only safe endpoints (`health`, `info`) publicly and protect sensitive ones like `env` or `beans`."
+    },
+    {
+      "id": 20,
+      "question": "What are the common testing annotations in Spring Boot?",
+      "answer": "- **Pure Unit Test (Mockito + JUnit 5):** Fastest — no Spring context (`@ExtendWith(MockitoExtension.class)`).\n- **`@WebMvcTest(Controller.class)`:** Slice test loading **only** the web/controller layer (mock services with `@MockitoBean` / `MockMvc`).\n- **`@DataJpaTest`:** Slice test loading **only** JPA entities & repositories (rolls back after each test).\n- **`@SpringBootTest`:** Full integration test loading the entire `ApplicationContext`."
+    },
+    {
+      "id": 21,
+      "question": "What are REST API best practices and HTTP status codes?",
+      "answer": "- Use **nouns** for resources (`/api/users`, `/api/orders/{id}`), not verbs.\n- Match HTTP methods: `GET` (read), `POST` (create), `PUT` (replace), `PATCH` (partial update), `DELETE` (remove).\n- **Common Status Codes:**\n  - `200 OK`, `201 Created`, `204 No Content`\n  - `400 Bad Request` (validation error), `401 Unauthorized` (not logged in), `403 Forbidden` (no permission), `404 Not Found`, `409 Conflict` (duplicate email)\n  - `500 Internal Server Error`\n- Use **DTOs / Records** instead of exposing JPA entities directly, validate with `@Valid`, and paginate list endpoints."
+    },
+    {
+      "id": 22,
+      "question": "What is the difference between application.properties and application.yml?",
+      "answer": "Both configure Spring Boot identically:\n- **`application.properties`:** Flat `key=value` format — simple and familiar.\n- **`application.yml` (YAML):** Hierarchical indentation — cleaner for nested properties and lists (like security/logging rules).\n\nIf both exist in the same folder, `application.properties` takes **higher precedence**."
+    },
+    {
+      "id": 23,
+      "question": "How do you deploy a Spring Boot app with Docker?",
+      "answer": "Use a **multi-stage `Dockerfile`**:\n\n1. **Build stage (`maven:3.9-eclipse-temurin-17`):** Downloads dependencies and runs `mvn -DskipTests clean package`.\n2. **Runtime stage (`eclipse-temurin:17-jre-alpine`):** Copies only the compiled `.jar` for a tiny, fast, secure image.\n3. **Dynamic port:** `ENTRYPOINT [\"sh\", \"-c\", \"java -Dserver.port=${PORT:-8080} -jar app.jar\"]` — works out of the box on platforms like **Render**, **Railway**, and **Cloud Run**!"
+    },
+    {
+      "id": 24,
+      "question": "What is circular dependency in Spring and how do you fix it?",
+      "answer": "A **circular dependency** occurs when Bean `A` depends on `B`, and `B` depends back on `A` (`A → B → A`). With constructor injection, Spring fails fast at startup.\n\n### Best Fixes\n1. **Refactor (best):** Extract shared logic into a third service `C` so both `A` and `B` depend on `C`.\n2. Use **Spring Events** (`ApplicationEventPublisher`) to decouple side effects.\n3. As a last resort, annotate one side with `@Lazy`."
+    },
+    {
+      "id": 25,
+      "question": "What is the difference between Spring MVC and Spring WebFlux?",
+      "answer": "- **Spring MVC (Servlet stack):** Traditional **blocking**, thread-per-request model on Tomcat (pairs seamlessly with **JDBC/JPA/Hibernate** and **Java 21 virtual threads**).\n- **Spring WebFlux (Reactive stack):** **Non-blocking**, event-loop model on Netty using Project Reactor (`Mono` / `Flux`) — requires non-blocking drivers (R2DBC, reactive Redis). Best for high-fanout streaming/gateway services."
+    },
+    {
+      "id": 26,
+      "question": "What is the difference between RestClient, WebClient, and RestTemplate?",
+      "answer": "- **`RestTemplate`:** Legacy synchronous client (in maintenance mode).\n- **`WebClient`:** Modern **reactive/non-blocking** HTTP client from Spring WebFlux.\n- **`RestClient` *(Spring Boot 3.2+ / 4.x recommended for MVC)*:** Fluent, modern **synchronous** HTTP client with clean chaining (`restClient.post().uri(url).body(req).retrieve().body(String.class)`)."
+    },
+    {
+      "id": 27,
+      "question": "What is the difference between Filter, HandlerInterceptor, and AOP Aspect in Spring?",
+      "answer": "Execution order for an HTTP request:\n\n1. **Servlet `Filter`:** Runs **before `DispatcherServlet`** at the Servlet layer — best for CORS, security, compression, request tracing.\n2. **`HandlerInterceptor`:** Runs inside Spring MVC (`preHandle`, `postHandle`, `afterCompletion`) with access to the matched controller `HandlerMethod`.\n3. **AOP `@Aspect`:** Runs around **Spring bean methods** (service/repository layer) — best for transactions, caching, method timing."
+    },
+    {
+      "id": 28,
+      "question": "What is the difference between @Value and @ConfigurationProperties?",
+      "answer": "- **`@Value(\"${app.timeout:5000}\")`:** Quick injection for a **single** property.\n- **`@ConfigurationProperties(prefix = \"app\")`:** Type-safe, validated (`@Validated`), binds entire **groups** of nested properties into a POJO/Record — recommended for structured app config!"
+    },
+    {
+      "id": 29,
+      "question": "What is the difference between @NotNull, @NotEmpty, and @NotBlank?",
+      "answer": "Jakarta Bean Validation annotations (triggered by **`@Valid`**):\n\n- **`@NotNull`:** Rejects `null` only (`\"\"` and `\"   \"` **pass**).\n- **`@NotEmpty`:** Rejects `null` and empty strings/collections (`\"   \"` **passes**).\n- **`@NotBlank`:** Rejects `null`, `\"\"`, and **whitespace-only** strings (`\"   \"` **fails**) — always prefer for text fields like name/email!"
+    },
+    {
+      "id": 30,
+      "question": "How does @CrossOrigin compare to global CorsConfigurationSource?",
+      "answer": "- **`@CrossOrigin`:** Quick per-controller/method annotation (harder to maintain across many controllers and doesn't easily parse comma-separated env vars).\n- **`CorsConfigurationSource` bean + `http.cors(Customizer.withDefaults())`:** Single global source of truth that integrates directly with **Spring Security** so preflight **`OPTIONS`** requests succeed cleanly!"
+    },
+    {
+      "id": 31,
+      "question": "What is a CORS preflight OPTIONS request?",
+      "answer": "When a browser app (like `https://app.vercel.app`) sends a cross-origin request with JSON (`Content-Type: application/json`) or custom headers (`Authorization`) to another domain (like `onrender.com`), the browser first sends an automatic **`OPTIONS`** preflight check. Your backend must reply with `Access-Control-Allow-Origin`, `Allow-Methods`, and `Allow-Headers` — otherwise the browser blocks the real request."
+    },
+    {
+      "id": 32,
+      "question": "How do @Cacheable, @CachePut, and @CacheEvict work?",
+      "answer": "Enable with **`@EnableCaching`** (backed by Caffeine, Redis, or ConcurrentMap):\n\n- **`@Cacheable(\"users\")`:** Checks cache first; skips method execution on a cache hit.\n- **`@CachePut(\"users\")`:** Always runs the method and **updates** the cache entry.\n- **`@CacheEvict(\"users\")`:** **Removes** stale cache entries on update/delete."
+    },
+    {
+      "id": 33,
+      "question": "How do @Async and @Scheduled work in Spring Boot?",
+      "answer": "- **`@Async` (`@EnableAsync`):** Runs a method on a background `TaskExecutor` pool (remember: avoid self-invocation, return `void` or `CompletableFuture`).\n- **`@Scheduled` (`@EnableScheduling`):** Runs periodic jobs using `fixedRate`, `fixedDelay`, or `cron = \"0 0 2 * * *\"` (2 AM daily)."
+    },
+    {
+      "id": 34,
+      "question": "What are Spring Application Events (@EventListener)?",
+      "answer": "Decouples services inside one app: publish an event via `ApplicationEventPublisher.publishEvent(new UserRegisteredEvent(user))` and handle it with `@EventListener` — or **`@TransactionalEventListener(phase = AFTER_COMMIT)`** so welcome emails only fire **after** the DB transaction actually commits!"
+    },
+    {
+      "id": 35,
+      "question": "What is the difference between CommandLineRunner and ApplicationRunner?",
+      "answer": "Both execute once right after the Spring Boot `ApplicationContext` starts (useful for seeding data or startup checks):\n\n- **`CommandLineRunner`:** Receives raw `String... args`.\n- **`ApplicationRunner`:** Receives structured **`ApplicationArguments`** (separating `--option=value` flags from non-option args)."
+    },
+    {
+      "id": 36,
+      "question": "What are common Jackson annotations for JSON in Spring Boot?",
+      "answer": "- **`@JsonProperty(\"full_name\")`:** Renames a JSON field.\n- **`@JsonIgnore`:** Excludes sensitive fields (like **`password`**!) from JSON serialization.\n- **`@JsonInclude(NON_NULL)`:** Omits `null` fields from JSON output.\n- **`@JsonFormat(pattern = \"yyyy-MM-dd\")`:** Formats dates/timestamps.\n- **`@JsonAlias`:** Accepts alternate input field names during deserialization."
+    },
+    {
+      "id": 37,
+      "question": "What is the difference between Spring Boot 3 and Spring Boot 4?",
+      "answer": "- **Spring Boot 3.x (Spring Framework 6):** Baseline Java 17, migrated `javax.*` → **`jakarta.*`**, `RestClient`, native images, RFC 7807 `ProblemDetail`.\n- **Spring Boot 4.x (Spring Framework 7):** Next-generation baseline using **Jackson 3 (`tools.jackson.databind.*`)**, enhanced JSpecify null-safety annotations, and modernized modular starters (like `spring-boot-starter-webmvc`)."
+    },
+    {
+      "id": 38,
+      "question": "What is graceful shutdown in Spring Boot?",
+      "answer": "Setting **`server.shutdown=graceful`** stops accepting *new* HTTP requests on shutdown (`SIGTERM`) while giving in-flight requests a grace period (`spring.lifecycle.timeout-per-shutdown-phase=20s`) to complete cleanly — preventing dropped user requests during rolling deploys on Render/Kubernetes."
+    },
+    {
+      "id": 39,
+      "question": "How do you document REST APIs with OpenAPI / Swagger?",
+      "answer": "Add the **`springdoc-openapi-starter-webmvc-ui`** dependency — Spring Boot automatically inspects your `@RestController`, `@Valid`, and `ResponseEntity` types and serves interactive docs at **`/swagger-ui.html`** and OpenAPI JSON at **`/v3/api-docs`**."
+    },
+    {
+      "id": 40,
+      "question": "What is Resilience4j (Circuit Breaker & Retry) in Spring Boot?",
+      "answer": "**Resilience4j** protects external API/microservice calls (like payment gateways or LLM APIs) from cascading failures:\n\n- **Circuit Breaker:** Temporarily trips **open** when error rates spike so failing calls fail fast instead of stalling threads.\n- **Retry:** Automatically retries transient failures with backoff.\n- **Rate Limiter / Time Limiter / Bulkhead:** Caps call rates, timeouts, and concurrency."
+    },
+    {
+      "id": 41,
+      "question": "What are the Maven lifecycle phases in Spring Boot?",
+      "answer": "In exact order (running a phase runs all previous phases too):\n\n1. **`clean`** *(separate lifecycle)*: Deletes `target/`.\n2. **`validate`:** Checks `pom.xml` structure.\n3. **`compile`:** Compiles `src/main/java`.\n4. **`test`:** Runs JUnit unit tests.\n5. **`package`:** Builds the executable JAR/WAR.\n6. **`verify`:** Runs integration checks.\n7. **`install`:** Installs artifact to local `~/.m2` repo.\n8. **`deploy`:** Publishes artifact to a remote Maven repository."
+    },
+    {
+      "id": 42,
+      "question": "How do you size JVM memory inside Docker containers?",
+      "answer": "Modern Java (17+) is container-aware. Use **`-XX:MaxRAMPercentage=75.0`** instead of hardcoded `-Xmx` so the JVM adapts automatically to your container's RAM limit (e.g., 512 MB on Render Free tier) without triggering OS OOM kills."
+    },
+    {
+      "id": 43,
+      "question": "What is OncePerRequestFilter in Spring Security?",
+      "answer": "`OncePerRequestFilter` is the base class for custom security filters (such as **JWT authentication filters**). It guarantees the filter executes **at most once per HTTP request** (even during internal forwards), extracts the `Bearer` token, validates it, and sets `SecurityContextHolder.getContext().setAuthentication(...)`."
+    },
+    {
+      "id": 44,
+      "question": "What are the core building blocks of Spring Boot Microservices?",
+      "answer": "- **API Gateway** (e.g., Spring Cloud Gateway): Routing, auth, rate limiting.\n- **Service Discovery** (Eureka / Kubernetes DNS): Dynamic service lookup.\n- **Centralized Config:** Externalized environment settings.\n- **Distributed Tracing:** OpenTelemetry / Micrometer Tracing + trace IDs.\n- **Async Messaging:** Apache Kafka / RabbitMQ for decoupled events.\n- **Observability:** Actuator + Prometheus + Grafana."
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "topic": "Java Servlets",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is a Servlet in Java?",
+      "answer": "A Servlet is a server-side Java component that handles client requests and generates dynamic responses, commonly for web applications."
+    },
+    {
+      "id": 2,
+      "question": "Why are Servlets used?",
+      "answer": "Servlets are used to process HTTP requests, handle form submissions, interact with databases, manage sessions, and generate dynamic web content."
+    },
+    {
+      "id": 3,
+      "question": "What is the Servlet container?",
+      "answer": "A Servlet container manages the servlet lifecycle, maps requests to servlets, provides request and response objects, and handles services such as session management and security."
+    },
+    {
+      "id": 4,
+      "question": "What is the Servlet lifecycle?",
+      "answer": "The Servlet lifecycle consists of loading and instantiation, initialization using init(), request processing using service(), and destruction using destroy()."
+    },
+    {
+      "id": 5,
+      "question": "What is the purpose of init()?",
+      "answer": "The init() method is called by the servlet container once when the servlet is initialized. It is commonly used to initialize resources."
+    },
+    {
+      "id": 6,
+      "question": "What is the purpose of service()?",
+      "answer": "The service() method processes incoming requests. In HttpServlet, it dispatches HTTP requests to methods such as doGet() and doPost()."
+    },
+    {
+      "id": 7,
+      "question": "What is the purpose of destroy()?",
+      "answer": "The destroy() method is called by the container before a servlet is taken out of service, allowing it to release resources."
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between GenericServlet and HttpServlet?",
+      "answer": "GenericServlet is a protocol-independent abstract servlet class. HttpServlet extends GenericServlet and provides methods specifically for HTTP requests."
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between doGet() and doPost()?",
+      "answer": "doGet() handles HTTP GET requests, typically used to retrieve resources. doPost() handles HTTP POST requests, typically used to submit data or trigger processing."
+    },
+    {
+      "id": 10,
+      "question": "What is HttpServletRequest?",
+      "answer": "HttpServletRequest provides information about an HTTP request, including parameters, headers, cookies, and session access."
+    },
+    {
+      "id": 11,
+      "question": "What is HttpServletResponse?",
+      "answer": "HttpServletResponse is used to construct an HTTP response, including its status code, headers, content type, and response body."
+    },
+    {
+      "id": 12,
+      "question": "What is the difference between getParameter() and getAttribute()?",
+      "answer": "getParameter() retrieves request parameter values, commonly from form fields or query strings. getAttribute() retrieves an object stored in a request or another supported scope."
+    },
+    {
+      "id": 13,
+      "question": "What is RequestDispatcher?",
+      "answer": "RequestDispatcher forwards a request to another server-side resource or includes that resource's output in the current response."
+    },
+    {
+      "id": 14,
+      "question": "What is the difference between forward() and sendRedirect()?",
+      "answer": "forward() transfers processing to another server-side resource within the same application request. sendRedirect() instructs the client to make a new request to a specified URL."
+    },
+    {
+      "id": 15,
+      "question": "What is session management in Servlets?",
+      "answer": "Session management maintains user-specific state across multiple HTTP requests using mechanisms such as HttpSession, cookies, URL rewriting, or hidden form fields."
+    },
+    {
+      "id": 16,
+      "question": "What is HttpSession?",
+      "answer": "HttpSession stores user-specific data across multiple requests associated with a session."
+    },
+    {
+      "id": 17,
+      "question": "What is the difference between a cookie and a session?",
+      "answer": "A cookie is stored on the client side, while HttpSession stores session attributes on the server side. A session identifier is commonly maintained using a cookie."
+    },
+    {
+      "id": 18,
+      "question": "What is URL rewriting?",
+      "answer": "URL rewriting is a session-tracking technique that encodes session-related information into a URL when needed, such as when cookies are unavailable."
+    },
+    {
+      "id": 19,
+      "question": "What is ServletConfig?",
+      "answer": "ServletConfig provides initialization parameters and access to the ServletContext for an individual servlet."
+    },
+    {
+      "id": 20,
+      "question": "What is ServletContext?",
+      "answer": "ServletContext represents the web application's shared context and allows servlets to access application-wide initialization parameters, resources, and attributes."
+    },
+    {
+      "id": 21,
+      "question": "What is the difference between ServletConfig and ServletContext?",
+      "answer": "ServletConfig is associated with an individual servlet, while ServletContext is shared across the web application."
+    },
+    {
+      "id": 22,
+      "question": "What is servlet mapping?",
+      "answer": "Servlet mapping associates a URL pattern with a servlet so that the container knows which servlet should handle a request."
+    },
+    {
+      "id": 23,
+      "question": "How can we configure a Servlet?",
+      "answer": "A servlet can be configured using the @WebServlet annotation or deployment descriptor web.xml, depending on the application setup."
+    },
+    {
+      "id": 24,
+      "question": "What is the @WebServlet annotation?",
+      "answer": "@WebServlet declares a servlet and its URL mapping or other supported configuration without requiring a web.xml entry."
+    },
+    {
+      "id": 25,
+      "question": "What is web.xml?",
+      "answer": "web.xml is the deployment descriptor used to configure web application components, servlet mappings, initialization parameters, filters, and other deployment settings."
+    },
+    {
+      "id": 26,
+      "question": "Can a Servlet handle multiple requests?",
+      "answer": "Yes. A servlet instance can handle multiple requests, often concurrently using multiple threads. Shared mutable instance fields must be handled carefully to avoid race conditions."
+    },
+    {
+      "id": 27,
+      "question": "What is a Servlet Filter?",
+      "answer": "A Servlet Filter intercepts requests and responses to perform tasks such as authentication, logging, validation, and request or response modification."
+    },
+    {
+      "id": 28,
+      "question": "What is a Servlet Listener?",
+      "answer": "A Servlet Listener receives lifecycle or attribute-related events associated with the web application, sessions, or requests."
+    },
+    {
+      "id": 29,
+      "question": "How can a Servlet read HTML form data?",
+      "answer": "A servlet can read form fields using request.getParameter(\"fieldName\"), provided the form submits the field using a compatible HTTP method and the request encoding is handled correctly."
+    },
+    {
+      "id": 30,
+      "question": "What is the difference between Servlet and JSP?",
+      "answer": "A Servlet is a Java class primarily used for request processing and control logic. JSP is a server-side template technology designed primarily for generating dynamic web pages and is translated into a servlet by the container."
+    },
+    {
+      "id": 31,
+      "question": "Why are Servlets NOT thread-safe by default?",
+      "answer": "The Servlet container normally creates **only ONE instance** of each Servlet class and invokes `service()` / `doGet()` / `doPost()` **concurrently on multiple threads**.\n\n- **Local variables** live on each thread's Stack → **thread-safe**.\n- **Mutable instance/static fields** live on the shared Heap → **NOT thread-safe** (causes data leaking between users!).\n\nKeep Servlets stateless or synchronize shared mutable state. *(Note: `SingleThreadModel` was deprecated and removed in Jakarta Servlet 6.)*"
+    },
+    {
+      "id": 32,
+      "question": "What is the difference between javax.servlet and jakarta.servlet?",
+      "answer": "When Java EE moved to the Eclipse Foundation as **Jakarta EE**, Oracle's trademark required renaming the package root starting with **Jakarta EE 9 / Tomcat 10 / Spring Boot 3+**:\n\n- Old: **`javax.servlet.*`** (Tomcat 9, Spring Boot 2)\n- New: **`jakarta.servlet.*`** (Tomcat 10/11, Spring Boot 3/4)\n\nMixing both in one project causes compilation or `NoClassDefFoundError` issues."
+    },
+    {
+      "id": 33,
+      "question": "What is load-on-startup in Servlets?",
+      "answer": "By default, a Servlet is instantiated lazily on its **first HTTP request**. Setting `loadOnStartup = 1` (e.g., `@WebServlet(urlPatterns = \"/init\", loadOnStartup = 1)` or `<load-on-startup>1</load-on-startup>`) initializes it eagerly when the server starts — lower positive integers start earlier."
+    },
+    {
+      "id": 34,
+      "question": "What are Servlet URL mapping patterns (/* vs / vs *.do)?",
+      "answer": "1. **Exact match:** `/login` (highest priority)\n2. **Path prefix match:** `/api/*` (longest prefix wins)\n3. **Extension match:** `*.do` or `*.jsp`\n4. **Default servlet:** `/` (catches unmatched requests and static assets — lowest priority)\n\n*Difference:* **`/*`** overrides *everything* (even JSPs!), while **`/`** acts only as a fallback when no other mapping matches."
+    },
+    {
+      "id": 35,
+      "question": "How do HttpOnly, Secure, and SameSite cookie attributes protect sessions?",
+      "answer": "- **`HttpOnly`:** Blocks JavaScript (`document.cookie`) from reading the cookie — protects against **XSS** cookie theft.\n- **`Secure`:** Sends the cookie **only over HTTPS**.\n- **`SameSite=Lax` / `Strict`:** Prevents browsers from attaching cookies on cross-site POST requests — protects against **CSRF** attacks."
+    },
+    {
+      "id": 36,
+      "question": "How does AsyncContext (Asynchronous Servlets) work?",
+      "answer": "For slow I/O tasks, `@WebServlet(asyncSupported = true)` lets you call `AsyncContext ctx = request.startAsync();`, release the HTTP container thread immediately, execute work on a background pool, and call `ctx.complete()` once ready — boosting server throughput under heavy load."
+    },
+    {
+      "id": 37,
+      "question": "How do you handle file uploads in Servlets (@MultipartConfig)?",
+      "answer": "Annotate the Servlet with **`@MultipartConfig`** (configuring `maxFileSize`, `maxRequestSize`, `fileSizeThreshold`), then read uploaded parts via `Part filePart = request.getPart(\"file\");` and save `filePart.getInputStream()` safely (always validate file size, MIME type, and sanitize filenames to prevent path traversal!)."
+    },
+    {
+      "id": 38,
+      "question": "What is the FilterChain execution order in Servlets?",
+      "answer": "Filters run in an **onion/chain pattern** around the target Servlet:\n\n`Filter1 (before)` → `Filter2 (before)` → `Servlet` → `Filter2 (after)` → `Filter1 (after)`\n\nA filter **must** call `chain.doFilter(request, response)` to pass control onward — omitting it short-circuits the request (used for blocking unauthorized requests)."
+    },
+    {
+      "id": 39,
+      "question": "What are the types of Servlet Listeners?",
+      "answer": "- **`ServletContextListener`:** App startup & shutdown (`contextInitialized`, `contextDestroyed`).\n- **`HttpSessionListener`:** Session creation & destruction (tracking active users).\n- **`ServletRequestListener`:** Request start & end.\n- **`*AttributeListener`:** Fires when attributes are added/replaced/removed in request, session, or context scope."
+    },
+    {
+      "id": 40,
+      "question": "What is the difference between sendError() and setStatus() in HttpServletResponse?",
+      "answer": "- **`response.setStatus(404)`:** Sets only the numeric HTTP status code; you control writing the response body yourself (preferred for JSON REST APIs).\n- **`response.sendError(404, \"Not found\")`:** Sets the status code **and** triggers the container's configured error page (HTML)."
+    },
+    {
+      "id": 41,
+      "question": "What is the difference between init(ServletConfig) and init()?",
+      "answer": "- **`init(ServletConfig config)`:** Called by the container; stores `config` and then delegates to the no-arg `init()`.\n- **`init()` (no-arg):** Override **this one** for custom initialization logic so you never forget to call `super.init(config)` (otherwise `getServletConfig()` returns `null`!)."
+    },
+    {
+      "id": 42,
+      "question": "What HTTP methods does HttpServlet support besides doGet() and doPost()?",
+      "answer": "`HttpServlet` also dispatches **`doPut()`**, **`doDelete()`**, **`doHead()`**, **`doOptions()`**, and **`doTrace()`**. In Spring Boot, these map cleanly to `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, and `@DeleteMapping`."
+    },
+    {
+      "id": 43,
+      "question": "How does session timeout and invalidation work in HttpSession?",
+      "answer": "- Call **`session.invalidate()`** on **logout** to destroy all session data immediately.\n- Configure idle timeout via `session.setMaxInactiveInterval(seconds)` or `<session-timeout>` in `web.xml` (minutes).\n- Always call `request.getSession(false)` when checking if a user is logged in, so you don't accidentally create empty sessions for anonymous visitors."
+    }
+  ]
+}

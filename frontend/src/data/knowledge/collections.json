@@ -1,0 +1,180 @@
+{
+  "topic": "Advanced Java - Collections",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the Java Collections Framework?",
+      "answer": "The **Java Collections Framework (JCF)** in `java.util` is a unified architecture of interfaces, implementations, and algorithms for storing and manipulating groups of objects.\n\n### Core Interfaces\n- **`Collection`** (root for single-element containers):\n  - **`List`:** Ordered, allows duplicates (`ArrayList`, `LinkedList`, `Vector`, `Stack`)\n  - **`Set`:** Unique elements only (`HashSet`, `LinkedHashSet`, `TreeSet`)\n  - **`Queue` / `Deque`:** FIFO/priority/double-ended (`PriorityQueue`, `ArrayDeque`)\n- **`Map`** (separate hierarchy for **key-value pairs**):\n  - `HashMap`, `LinkedHashMap`, `TreeMap`, `Hashtable`, `ConcurrentHashMap`\n- **Utilities:** `Collections` and `Arrays` helper classes."
+    },
+    {
+      "id": 2,
+      "question": "What is ArrayList and how does it work internally?",
+      "answer": "`ArrayList` is a **resizable-array** implementation of the `List` interface. It allows duplicate elements, permits `null`, and maintains **insertion order**.\n\n### Internal Working\n- Backed by an `Object[]` array (default initial capacity: **10** upon first addition).\n- When the array fills up, it grows by **50%** (`newCapacity = oldCapacity + (oldCapacity >> 1)`) using `Arrays.copyOf()`.\n- **Time Complexity:**\n  - `get(index)`: **O(1)** (fast random access)\n  - `add(element)` at end: **O(1)** amortized\n  - `add/remove` in middle or start: **O(n)** (elements must shift)\n- Not synchronized (not thread-safe)."
+    },
+    {
+      "id": 3,
+      "question": "What is the difference between ArrayList and LinkedList?",
+      "answer": "| Feature | ArrayList | LinkedList |\n| :--- | :--- | :--- |\n| **Data structure** | Dynamically resizable array | Doubly linked list (`Node`s) |\n| **Random access `get(i)`** | **O(1)** | O(n) |\n| **Insert/Delete at middle** | O(n) (array shift) | O(1) *if node/iterator known*, O(n) to find |\n| **Insert/Delete at start** | O(n) | **O(1)** |\n| **Memory usage** | Lower (contiguous array) | Higher (prev/next pointers per node) |\n| **Cache locality** | Excellent | Poor |\n\n*In practice:* `ArrayList` is faster for most workloads. For queue/deque operations, prefer **`ArrayDeque`** over `LinkedList`."
+    },
+    {
+      "id": 4,
+      "question": "What is HashMap and how does it work internally?",
+      "answer": "`HashMap` stores data as **key-value pairs**, allows **one `null` key** and multiple `null` values, is **not synchronized**, and does **not** guarantee insertion order.\n\n### Internal Working (Java 8+)\n1. Computes `hash(key)` using `key.hashCode()` (mixed to reduce collisions).\n2. Maps the hash to a bucket index using `(n - 1) & hash` (where `n` is array capacity, default **16**).\n3. **Collision handling:** Entries in the same bucket form a **linked list**. Once a bucket exceeds **8 nodes** (and table capacity ≥ 64), it converts into a **balanced Red-Black Tree** — improving worst-case lookup from O(n) to **O(log n)**.\n4. **Resizing:** When `size > capacity * loadFactor` (default load factor **0.75**), the array **doubles** and rehashes entries."
+    },
+    {
+      "id": 5,
+      "question": "What is the difference between HashMap and Hashtable?",
+      "answer": "| Feature | HashMap | Hashtable |\n| :--- | :--- | :--- |\n| **Thread safety** | Not synchronized | Synchronized (legacy locking on whole map) |\n| **Nulls** | 1 `null` key, many `null` values | **No** `null` keys or `null` values |\n| **Performance** | Faster (single-threaded) | Slower (coarse lock) |\n| **Iterator** | Fail-fast | Enumerator is non-fail-fast; iterator is fail-fast |\n| **Status** | Standard modern choice | Legacy class |\n\n*For multithreaded code:* Use **`ConcurrentHashMap`** instead of `Hashtable` or `Collections.synchronizedMap()`."
+    },
+    {
+      "id": 6,
+      "question": "What is ConcurrentHashMap and how is it better than Hashtable?",
+      "answer": "`ConcurrentHashMap` is a high-concurrency, thread-safe `Map` implementation in `java.util.concurrent`.\n\n### Why It Beats Hashtable\n- **No whole-map locking:** Reads are largely **lock-free** (using `volatile` nodes).\n- **Fine-grained writes (Java 8+):** Uses **CAS (Compare-And-Swap)** and per-bucket **`synchronized`** locking instead of locking the entire table.\n- **Weakly consistent iterators:** Never throw `ConcurrentModificationException`.\n- **Does NOT allow `null` keys or values** (to prevent ambiguity in concurrent `get()` calls).\n\nIdeal for shared in-memory caches and counters in Spring Boot apps."
+    },
+    {
+      "id": 7,
+      "question": "What is the difference between HashMap, LinkedHashMap, and TreeMap?",
+      "answer": "- **`HashMap`:** No ordering guarantee; **O(1)** average `get`/`put`; allows 1 `null` key.\n- **`LinkedHashMap`:** Maintains **insertion order** (or **access order** for building **LRU caches** via `removeEldestEntry()`); **O(1)** average; uses a doubly linked list across entries.\n- **`TreeMap`:** Keeps keys **sorted** (natural order or custom `Comparator`) using a **Red-Black Tree**; **O(log n)** operations; does **not** allow `null` keys."
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between HashSet, LinkedHashSet, and TreeSet?",
+      "answer": "All three implement `Set` and disallow **duplicate** elements:\n\n- **`HashSet`:** Backed by a `HashMap` internally (elements are stored as keys with a dummy value). Unordered, **O(1)** average add/remove/contains, allows one `null`.\n- **`LinkedHashSet`:** Backed by a `LinkedHashMap`. Preserves **insertion order**, **O(1)** average, allows one `null`.\n- **`TreeSet`:** Backed by a `TreeMap` (Red-Black Tree). Stores elements in **sorted order**, **O(log n)** operations, does **not** allow `null`."
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between List, Set, and Map?",
+      "answer": "- **`List`:** Ordered sequence, allows **duplicates**, supports **index-based** access (`get(0)`). Examples: `ArrayList`, `LinkedList`.\n- **`Set`:** **No duplicate** elements; uniqueness checked via `equals()`/`hashCode()` (or `compareTo()` in `TreeSet`). Examples: `HashSet`, `TreeSet`.\n- **`Map`:** Stores **key-value pairs** (`K -> V`). **Keys are unique**, values may duplicate. Does **not** extend `Collection`. Examples: `HashMap`, `TreeMap`, `ConcurrentHashMap`."
+    },
+    {
+      "id": 10,
+      "question": "What is the difference between Comparable and Comparator?",
+      "answer": "Both are used to sort objects, but in different ways:\n\n- **`Comparable<T>` (`java.lang`):** Defines a class's single **natural ordering** *inside* the class using `compareTo(T other)`.\n- **`Comparator<T>` (`java.util`):** Defines one or more **custom/external orderings** using `compare(T a, T b)` — works cleanly with lambdas and without modifying the class.\n\n```java\n// Comparator with lambda\nusers.sort(Comparator.comparing(User::getAge).thenComparing(User::getName));\n```"
+    },
+    {
+      "id": 11,
+      "question": "What is the difference between Fail-Fast and Fail-Safe iterators?",
+      "answer": "- **Fail-Fast Iterators:** Immediately throw **`ConcurrentModificationException`** if the collection is structurally modified while iterating (outside `iterator.remove()`). Uses an internal `modCount` check. Examples: `ArrayList`, `HashMap`, `HashSet`.\n- **Fail-Safe (Weakly Consistent) Iterators:** Operate on a **snapshot/copy** or concurrent structure, so they **do not** throw `ConcurrentModificationException` during concurrent modification. Examples: `CopyOnWriteArrayList`, `ConcurrentHashMap`."
+    },
+    {
+      "id": 12,
+      "question": "What is CopyOnWriteArrayList?",
+      "answer": "`CopyOnWriteArrayList` is a thread-safe `List` in `java.util.concurrent`. Every write operation (`add`, `set`, `remove`) creates a **fresh copy** of the underlying array.\n\n- **Pros:** Lock-free, extremely fast reads; iterators never throw `ConcurrentModificationException`.\n- **Cons:** Expensive writes (memory copying). Use only when **reads vastly outnumber writes** (e.g., listener/observer lists)."
+    },
+    {
+      "id": 13,
+      "question": "What is the difference between Queue, Deque, and PriorityQueue?",
+      "answer": "- **`Queue`:** Follows **FIFO** (First-In, First-Out). Key methods: `offer()`/`add()`, `poll()`/`remove()`, `peek()`/`element()`.\n- **`Deque` (Double-Ended Queue):** Supports insertion and removal at **both ends**. `ArrayDeque` is the fastest replacement for both legacy `Stack` and `LinkedList` queues.\n- **`PriorityQueue`:** Backed by a **binary heap**; elements are dequeued by **priority order** (natural or `Comparator`), not insertion order. `offer()`/`poll()` are **O(log n)**, `peek()` is **O(1)**."
+    },
+    {
+      "id": 14,
+      "question": "What is the difference between Array and ArrayList?",
+      "answer": "- **Array (`int[]`, `String[]`):** **Fixed length**, holds both primitives and objects, slightly lower memory overhead, uses `.length`.\n- **`ArrayList<T>`:** **Dynamic resizing**, holds objects only (primitives are autoboxed), rich API (`add`, `remove`, `contains`, `stream`), uses `.size()`."
+    },
+    {
+      "id": 15,
+      "question": "What is the difference between Collection and Collections?",
+      "answer": "- **`Collection` (`java.util.Collection`):** The root **interface** implemented by `List`, `Set`, and `Queue`.\n- **`Collections` (`java.util.Collections`):** A **utility class** with static helper methods like `sort()`, `reverse()`, `shuffle()`, `max()`, `min()`, `synchronizedList()`, and `unmodifiableList()`."
+    },
+    {
+      "id": 16,
+      "question": "What is the difference between Vector and ArrayList?",
+      "answer": "- **`Vector`:** Legacy class where every method is `synchronized` (thread-safe but slow), doubles capacity when resizing by default.\n- **`ArrayList`:** Non-synchronized (faster for normal code), grows by **50%** when resizing.\n\nIf you need a thread-safe list today, use `Collections.synchronizedList(new ArrayList<>())` or `CopyOnWriteArrayList` instead of `Vector`."
+    },
+    {
+      "id": 17,
+      "question": "What is the difference between Iterator and ListIterator?",
+      "answer": "- **`Iterator`:** Works on any `Collection` (`List`, `Set`, `Queue`), moves **forward only** (`hasNext()`, `next()`, `remove()`).\n- **`ListIterator`:** Works **only on `List`**, moves **bidirectionally** (`hasPrevious()`, `previous()`), and supports `add()`, `set()`, and index lookup (`nextIndex()`)."
+    },
+    {
+      "id": 18,
+      "question": "What is the difference between WeakHashMap and IdentityHashMap?",
+      "answer": "- **`WeakHashMap`:** Stores keys as **weak references**. If a key has no other strong reference elsewhere, Garbage Collection can automatically remove its entry — useful for lightweight metadata caches.\n- **`IdentityHashMap`:** Compares keys using **`==` (reference identity)** instead of `equals()` — useful in serialization/graph traversal frameworks."
+    },
+    {
+      "id": 19,
+      "question": "What is the difference between List.of() and Arrays.asList()?",
+      "answer": "- **`List.of(...)` (Java 9+):** Returns a truly **immutable** list — cannot add, remove, or `set()`, and **disallows `null` elements**.\n- **`Arrays.asList(...)`:** Returns a **fixed-size** list backed by the original array — cannot add/remove, **can** call `set()` to replace elements, and **allows `null`**."
+    },
+    {
+      "id": 20,
+      "question": "What is load factor and initial capacity in HashMap?",
+      "answer": "- **Initial Capacity (default `16`):** The starting number of buckets in the internal array.\n- **Load Factor (default `0.75`):** The threshold ratio of entries to capacity before resizing (`16 * 0.75 = 12`).\n- Lower load factor → fewer collisions, more memory.\n- Higher load factor → less memory, slower lookups.\n\nIf you know you'll store ~1,000 entries, pre-sizing avoids costly rehashing during inserts."
+    },
+    {
+      "id": 21,
+      "question": "What is the time complexity of Java Collections operations?",
+      "answer": "| Collection | Get / Lookup | Add / Put | Remove | Ordering |\n| :--- | :---: | :---: | :---: | :--- |\n| **`ArrayList`** | O(1) | O(1) avg (end) | O(n) | Insertion |\n| **`LinkedList`** | O(n) | O(1) (ends) | O(1) (known node) | Insertion |\n| **`HashSet` / `HashMap`** | O(1) avg | O(1) avg | O(1) avg | None |\n| **`LinkedHashSet` / `LinkedHashMap`** | O(1) avg | O(1) avg | O(1) avg | Insertion/Access |\n| **`TreeSet` / `TreeMap`** | O(log n) | O(log n) | O(log n) | Sorted |\n| **`PriorityQueue`** | O(1) peek | O(log n) | O(log n) poll | Heap priority |\n| **`ArrayDeque`** | O(1) ends | O(1) avg | O(1) ends | Insertion |"
+    },
+    {
+      "id": 22,
+      "question": "Why should HashMap keys be immutable?",
+      "answer": "If you mutate a key's field used in `hashCode()` **after** inserting it into a `HashMap` or `HashSet`, its new hash points to a **different bucket**. You can no longer find, update, or remove that entry — causing a **subtle memory leak and broken lookups**. That's why `String`, `Integer`, and Java `record`s make ideal map keys."
+    },
+    {
+      "id": 23,
+      "question": "What happens if hashCode() always returns a constant value?",
+      "answer": "It is technically *legal* under the contract, **but terrible for performance**: every key hashes into the **same single bucket**. Lookup degrades from **O(1)** to **O(n)** (linked list) or **O(log n)** (Red-Black Tree in Java 8+ once bucket size > 8 and capacity ≥ 64)."
+    },
+    {
+      "id": 24,
+      "question": "What is the difference between Stack and ArrayDeque?",
+      "answer": "- **`Stack`:** Legacy class extending `Vector` — every method is unnecessarily `synchronized` (slow) and allows random index insertion (violating LIFO).\n- **`ArrayDeque` (recommended):** Fast, non-synchronized, resizable array deque with `push()`, `pop()`, and `peek()` for LIFO stacks (and `offer()`/`poll()` for FIFO queues). Disallows `null` elements."
+    },
+    {
+      "id": 25,
+      "question": "How do you build an LRU cache using LinkedHashMap?",
+      "answer": "Pass `accessOrder = true` to `LinkedHashMap`'s constructor and override `removeEldestEntry()`:\n\n```java\nMap<Integer, String> lru = new LinkedHashMap<>(16, 0.75f, true) {\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {\n        return size() > 100; // Max 100 entries\n    }\n};\n```"
+    },
+    {
+      "id": 26,
+      "question": "What are EnumSet and EnumMap?",
+      "answer": "- **`EnumSet`:** Ultra-fast, memory-efficient `Set` exclusively for `enum` values, backed internally by a **bit vector** (bitwise operations!).\n- **`EnumMap`:** High-performance `Map` keyed by `enum` values, backed internally by a compact array indexed by `ordinal()`."
+    },
+    {
+      "id": 27,
+      "question": "What are NavigableSet and NavigableMap methods?",
+      "answer": "Implemented by `TreeSet` and `TreeMap`, they add range and closest-match lookups:\n\n- `lower(k)` — greatest key strictly **`< k`**\n- `floor(k)` — greatest key **`<= k`**\n- `ceiling(k)` — least key **`>= k`**\n- `higher(k)` — least key strictly **`> k`**\n- `descendingMap()` / `subMap(from, to)`"
+    },
+    {
+      "id": 28,
+      "question": "What are Map.computeIfAbsent(), putIfAbsent(), and merge()?",
+      "answer": "Modern Java 8 `Map` helpers simplify grouping and counting cleanly:\n\n```java\n// Count word frequencies\ncounts.merge(word, 1, Integer::sum);\n\n// Initialize list only if key is missing (lazy!)\ngroups.computeIfAbsent(dept, k -> new ArrayList<>()).add(emp);\n```\n\n`computeIfAbsent()` runs the lambda **only when absent**, whereas `putIfAbsent()` always evaluates its value argument eagerly."
+    },
+    {
+      "id": 29,
+      "question": "What is the difference between Collections.unmodifiableList() and List.of()?",
+      "answer": "- **`Collections.unmodifiableList(list)`:** A **read-only view** wrapping the original mutable list. If the *original* list is modified, the view changes too! Allows `null`.\n- **`List.of(...)` / `List.copyOf(list)`:** Truly **immutable** snapshot — cannot be mutated anywhere and **rejects `null`**."
+    },
+    {
+      "id": 30,
+      "question": "What is the difference between Arrays.sort() and Collections.sort()?",
+      "answer": "- **`Arrays.sort()`:** Uses **Dual-Pivot Quicksort** for primitive arrays (O(n log n) avg, low memory) and **TimSort** for object arrays (stable).\n- **`Collections.sort()`:** Copies list elements into an array, sorts with **TimSort** (stable O(n log n), excels on partially sorted data), and writes them back."
+    },
+    {
+      "id": 31,
+      "question": "What is the RandomAccess marker interface?",
+      "answer": "`RandomAccess` signals that a `List` supports fast **O(1)** indexed access (`ArrayList` implements it; `LinkedList` does **not**). Algorithms like `Collections.binarySearch()` inspect `instanceof RandomAccess` to pick indexed loops vs iterators."
+    },
+    {
+      "id": 32,
+      "question": "What is ConcurrentSkipListMap vs ConcurrentHashMap?",
+      "answer": "- **`ConcurrentHashMap`:** Thread-safe **hash map** (unordered, O(1) average).\n- **`ConcurrentSkipListMap`:** Thread-safe **sorted navigable map** backed by a skip list (O(log n), supports `floorKey`/`subMap`). Think of it as the concurrent alternative to `TreeMap`."
+    },
+    {
+      "id": 33,
+      "question": "What is the subList() gotcha in ArrayList?",
+      "answer": "`list.subList(from, to)` returns a **live view**, **not** an independent copy:\n- Changes to the subList mutate the parent list.\n- Structurally modifying the parent list outside the subList causes **`ConcurrentModificationException`** on subsequent subList use.\n\nIf you need a separate copy, wrap it: `new ArrayList<>(list.subList(0, 5))`."
+    },
+    {
+      "id": 34,
+      "question": "What is the difference between HashSet and HashMap?",
+      "answer": "- **`HashMap`** stores **key-value pairs** (`put(k, v)`).\n- **`HashSet`** stores **unique single elements** (`add(e)`). Internally, `HashSet` simply wraps a `HashMap` storing each element as a key paired with a single shared dummy `PRESENT` object!"
+    },
+    {
+      "id": 35,
+      "question": "What is the difference between ArrayBlockingQueue and LinkedBlockingQueue?",
+      "answer": "- **`ArrayBlockingQueue`:** **Bounded**, backed by a fixed array, uses a **single lock** for both put and take (predictable memory footprint).\n- **`LinkedBlockingQueue`:** Optionally bounded (default `Integer.MAX_VALUE` — be careful of OOM!), backed by linked nodes, uses **two separate locks** (higher throughput for producers/consumers)."
+    }
+  ]
+}

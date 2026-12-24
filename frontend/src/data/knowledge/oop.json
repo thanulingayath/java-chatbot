@@ -1,0 +1,180 @@
+{
+  "topic": "Object-Oriented Programming (OOP)",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is OOP in Java and what are its four pillars?",
+      "answer": "**Object-Oriented Programming (OOP)** organizes software around **objects** that combine data (state) and methods (behavior).\n\n### The Four Pillars of OOP\n1. **Encapsulation:** Wrapping data and methods inside a class and hiding internal state using `private` fields with controlled getters/setters.\n2. **Inheritance:** Deriving a new class (subclass) from an existing class (superclass) with `extends` to reuse and extend behavior.\n3. **Polymorphism:** Allowing one interface/reference type to represent multiple forms (compile-time overloading and runtime overriding).\n4. **Abstraction:** Hiding complex implementation details and exposing only essential behavior via `abstract` classes and `interface`s."
+    },
+    {
+      "id": 2,
+      "question": "What is a Class and an Object in Java?",
+      "answer": "- **Class:** A blueprint or template defining fields (attributes) and methods (behaviors). It consumes no heap memory for instance data by itself.\n- **Object:** A concrete runtime **instance** of a class allocated on the **Heap** with its own copy of instance variables.\n\n```java\nclass Car {\n    String brand;\n    void drive() { System.out.println(brand + \" is moving\"); }\n}\n\nCar c = new Car(); // Object creation\nc.brand = \"Toyota\";\nc.drive();\n```"
+    },
+    {
+      "id": 3,
+      "question": "What is Encapsulation in Java?",
+      "answer": "**Encapsulation** binds data and the code that manipulates it into a single class while restricting direct external access to internal fields.\n\n```java\npublic class BankAccount {\n    private double balance;\n\n    public double getBalance() { return balance; }\n\n    public void deposit(double amount) {\n        if (amount <= 0) throw new IllegalArgumentException(\"Amount must be positive\");\n        this.balance += amount;\n    }\n}\n```\n\n### Benefits\n- Protects data integrity via validation rules\n- Makes internal changes safe without breaking callers\n- Improves security, modularity, and testability"
+    },
+    {
+      "id": 4,
+      "question": "What is Inheritance in Java and why is multiple class inheritance not supported?",
+      "answer": "**Inheritance** enables a subclass to acquire fields and methods of a superclass using the `extends` keyword (**IS-A** relationship).\n\n### Types Supported in Java\n- **Single** (`B extends A`)\n- **Multilevel** (`C extends B extends A`)\n- **Hierarchical** (`B extends A`, `C extends A`)\n- **Multiple via Interfaces** (`class C implements A, B`)\n\n### Why No Multiple Class Inheritance?\nTo avoid the **Diamond Problem** — if `D` extends both `B` and `C`, and both override a method from `A`, it becomes ambiguous which implementation `D` should inherit. Java solves this with interfaces (if two interfaces have the same `default` method, the implementing class must explicitly override it)."
+    },
+    {
+      "id": 5,
+      "question": "What is Polymorphism in Java?",
+      "answer": "**Polymorphism** means \"many forms\" — the same method call behaves differently depending on the arguments or the actual object type.\n\n### Two Types\n1. **Compile-time Polymorphism (Static / Method Overloading):** Same method name, different parameter lists inside the same class (resolved by the compiler).\n2. **Runtime Polymorphism (Dynamic / Method Overriding):** Subclass provides its own implementation of a parent method (resolved at runtime via **dynamic method dispatch**).\n\n```java\nAnimal a = new Dog(); // Parent reference, child object\na.speak();            // Calls Dog's overridden speak() at runtime\n```"
+    },
+    {
+      "id": 6,
+      "question": "What is the difference between method overloading and method overriding?",
+      "answer": "- **Method Overloading (Compile-time):**\n  - Same class, same method name, **different parameter list** (type, count, or order).\n  - Return type alone cannot distinguish overloaded methods.\n  - Works with `static`, `private`, and `final` methods.\n- **Method Overriding (Runtime):**\n  - Parent and child classes (**IS-A** relationship), **exact same method signature**.\n  - Return type must be same or **covariant** (a subtype).\n  - Cannot narrow access modifier (e.g., `public` → `private`) or throw broader checked exceptions.\n  - `static`, `private`, and `final` methods **cannot** be overridden (redeclaring a `static` method is **method hiding**)."
+    },
+    {
+      "id": 7,
+      "question": "What is Abstraction in Java?",
+      "answer": "**Abstraction** focuses on *what* an object does rather than *how* it does it — hiding unnecessary complexity behind clean contracts.\n\nIn Java, abstraction is achieved in two ways:\n1. **Abstract classes (`abstract`):** 0–100% abstraction; can mix abstract and concrete methods plus instance state.\n2. **Interfaces (`interface`):** Defines a capability contract; supports `default`, `static`, and `private` methods (Java 8/9+).\n\nExample: Calling `paymentService.pay(500)` hides whether the underlying implementation uses Stripe, UPI, or PayPal."
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between an abstract class and an interface?",
+      "answer": "| Feature | Abstract Class | Interface |\n| :--- | :--- | :--- |\n| **Inheritance** | Single (`extends`) | Multiple (`implements`) |\n| **Fields** | Any (instance, static, mutable) | Only `public static final` constants |\n| **Constructors** | Yes (called by subclass via `super()`) | No |\n| **Methods** | Abstract and concrete | Abstract, `default`, `static`, `private` (Java 9+) |\n| **Access Modifiers** | Any | `public` (or `private` helper methods) |\n| **When to use** | Shared base state/code (IS-A) | Contract/capability across unrelated classes (CAN-DO) |\n\n*Rule of thumb:* Prefer **interfaces** for API contracts and loose coupling; use an **abstract class** when subclasses share common state and base implementation."
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between Association, Aggregation, and Composition?",
+      "answer": "These describe relationships between objects:\n\n- **Association:** A general link between two independent classes (e.g., `Teacher` ↔ `Student`).\n- **Aggregation (Weak HAS-A):** Whole-part relationship where the part can **exist independently** of the whole (e.g., `Department` has `Professor`s — deleting a department doesn't delete professors).\n- **Composition (Strong HAS-A):** Part **cannot exist** without the whole; owned lifecycle (e.g., `House` has `Room`s — destroying the house destroys its rooms).\n\n*Design principle:* **Favor composition over inheritance** for better flexibility and lower coupling."
+    },
+    {
+      "id": 10,
+      "question": "What is Coupling and Cohesion in OOP?",
+      "answer": "- **Cohesion:** How strongly focused the responsibilities inside a single class are. **High cohesion** is good (each class does one clear job well).\n- **Coupling:** How strongly one class depends on the internal details of another. **Low (loose) coupling** is good (achieved through interfaces and dependency injection).\n\nWell-designed Java applications aim for **high cohesion** and **low coupling**."
+    },
+    {
+      "id": 11,
+      "question": "What are the SOLID principles in Java?",
+      "answer": "The **5 SOLID principles** guide maintainable, scalable object-oriented design:\n\n1. **S — Single Responsibility Principle (SRP):** A class should have only one reason to change.\n2. **O — Open/Closed Principle (OCP):** Open for extension, closed for modification (use interfaces/polymorphism instead of giant `if/else` chains).\n3. **L — Liskov Substitution Principle (LSP):** Subclasses must be substitutable for their parent class without breaking expected behavior.\n4. **I — Interface Segregation Principle (ISP):** Prefer small, specific interfaces over large \"fat\" ones.\n5. **D — Dependency Inversion Principle (DIP):** Depend on abstractions (interfaces), not concrete implementations — the core idea behind Spring's Dependency Injection."
+    },
+    {
+      "id": 12,
+      "question": "What is Dynamic Method Dispatch in Java?",
+      "answer": "**Dynamic method dispatch** (runtime polymorphism) is the JVM mechanism that decides which overridden method to invoke based on the **actual object type at runtime**, not the reference variable's compile-time type.\n\n```java\nPayment p = getPaymentMethod(); // Could return CardPayment or UpiPayment\np.process(1000);                // Resolved at runtime via vtable lookup\n```\n\nNote that **fields** are **not** polymorphic — field access is resolved using the reference type at compile time."
+    },
+    {
+      "id": 13,
+      "question": "What is a covariant return type in Java?",
+      "answer": "Since Java 5, an overriding method in a subclass may return a **more specific subtype** of the parent method's return type — this is called a **covariant return type**.\n\n```java\nclass Animal {\n    Animal reproduce() { return new Animal(); }\n}\nclass Dog extends Animal {\n    @Override\n    Dog reproduce() { return new Dog(); } // Valid subtype\n}\n```\n\nIt improves API usability by reducing the need for downcasting."
+    },
+    {
+      "id": 14,
+      "question": "What is the Object class in Java and its important methods?",
+      "answer": "`java.lang.Object` is the **root superclass** of every class in Java (implicitly extended by every class).\n\n### Key Methods\n- `equals(Object o)` — logical equality\n- `hashCode()` — integer hash code for hash-based collections\n- `toString()` — readable string representation\n- `getClass()` — runtime `Class<?>` metadata\n- `clone()` — shallow object copy (requires `Cloneable`)\n- `wait()`, `notify()`, `notifyAll()` — inter-thread monitor coordination\n- `finalize()` — deprecated (Java 9+); do not rely on it"
+    },
+    {
+      "id": 15,
+      "question": "What is a default method and static method in a Java interface?",
+      "answer": "Added in **Java 8** so interfaces could evolve without breaking existing implementations:\n\n- **`default` method:** Has a body and is inherited by implementing classes (can be overridden).\n- **`static` method:** Belongs to the interface itself (`MyInterface.helper()`); **not** inherited by implementing classes.\n- **`private` method (Java 9+):** Shares helper logic between `default` methods inside the interface.\n\n```java\npublic interface Vehicle {\n    void start();\n    default void honk() { System.out.println(\"Beep!\"); }\n    static boolean isLegal() { return true; }\n}\n```"
+    },
+    {
+      "id": 16,
+      "question": "What is a marker interface in Java?",
+      "answer": "A **marker interface** is an empty interface with **no methods or fields** that signals special metadata/capability to the JVM or compiler.\n\n- Examples: `Serializable`, `Cloneable`, `RandomAccess`\n- Today, **annotations** (like `@Entity` or `@Deprecated`) are generally preferred over marker interfaces because annotations accept parameters and are more expressive."
+    },
+    {
+      "id": 17,
+      "question": "What is the difference between shallow copy and deep copy?",
+      "answer": "- **Shallow copy:** Copies the object and its primitive fields, but copies only **references** for nested mutable objects. Both copies share the same nested object (mutating it affects both).\n- **Deep copy:** Recursively creates independent copies of the object **and** all nested mutable objects so changes never leak between copies.\n\nPrefer **copy constructors** or factory methods over `Object.clone()` for clean, predictable copying."
+    },
+    {
+      "id": 18,
+      "question": "What are common design patterns in Java?",
+      "answer": "Classic **GoF (Gang of Four)** patterns frequently used in Java & Spring:\n\n- **Creational:**\n  - **Singleton:** One instance per container/JVM (e.g., Spring beans by default)\n  - **Factory / Abstract Factory:** Encapsulates object creation logic\n  - **Builder:** Step-by-step construction of complex objects (`StringBuilder`, Lombok `@Builder`)\n- **Structural:** **Adapter**, **Decorator** (Java I/O streams), **Proxy** (Spring AOP & `@Transactional`), **Facade**\n- **Behavioral:** **Strategy** (interchangeable algorithms / `Comparator`), **Observer** (event listeners), **Template Method** (`JdbcTemplate`)"
+    },
+    {
+      "id": 19,
+      "question": "What is the Singleton design pattern in Java and how do you make it thread-safe?",
+      "answer": "The **Singleton** pattern ensures a class has only **one instance** and provides a global access point.\n\n### Best Thread-Safe Approaches\n1. **Enum Singleton (recommended):** Naturally thread-safe and immune to serialization/reflection issues.\n```java\npublic enum AppConfig {\n    INSTANCE;\n}\n```\n2. **Bill Pugh Static Inner Helper:** Lazy-loaded and thread-safe without locking overhead.\n3. **Double-Checked Locking:** Uses `private static volatile` with a `synchronized` block."
+    },
+    {
+      "id": 20,
+      "question": "What is method hiding in Java?",
+      "answer": "When a subclass defines a **`static` method** with the exact same signature as a `static` method in its parent class, it is called **method hiding**, not overriding.\n\nWhich method runs is determined at **compile time** by the **reference type**, not the runtime object type. Use `@Override` on instance methods so the compiler catches accidental hiding."
+    },
+    {
+      "id": 21,
+      "question": "What is the difference between static binding and dynamic binding?",
+      "answer": "- **Static Binding (Early Binding):** Method call resolved at **compile time** using the reference type. Applies to `private`, `static`, `final` methods and **overloaded** methods.\n- **Dynamic Binding (Late Binding):** Method call resolved at **runtime** using the actual object type. Applies to **overridden** instance methods."
+    },
+    {
+      "id": 22,
+      "question": "What is the difference between IS-A and HAS-A relationships?",
+      "answer": "- **IS-A (Inheritance):** `class Dog extends Animal` — Dog *is an* Animal.\n- **HAS-A (Composition / Aggregation):** `class Car { private Engine engine; }` — Car *has an* Engine.\n\nFavor **HAS-A (composition)** when you just want to reuse behavior without locking classes into a rigid inheritance tree."
+    },
+    {
+      "id": 23,
+      "question": "What is upcasting and downcasting in Java?",
+      "answer": "- **Upcasting (Implicit):** Treating a subclass object as its superclass type (`Animal a = new Dog();`). Always safe.\n- **Downcasting (Explicit):** Casting a superclass reference back to a subclass (`Dog d = (Dog) a;`). Throws **`ClassCastException`** if the object isn't actually a `Dog` — always guard with **`instanceof`**."
+    },
+    {
+      "id": 24,
+      "question": "What is the order of execution of static blocks, instance blocks, and constructors?",
+      "answer": "When a class is loaded and instantiated (with inheritance):\n\n1. **Parent `static` block** (once when class loads)\n2. **Child `static` block** (once when class loads)\n3. **Parent instance initializer block** → **Parent constructor**\n4. **Child instance initializer block** → **Child constructor**"
+    },
+    {
+      "id": 25,
+      "question": "What is the difference between Encapsulation and Abstraction?",
+      "answer": "- **Encapsulation** is about **implementation / data hiding** — keeping fields `private` and protecting internal state inside a class.\n- **Abstraction** is about **design / complexity hiding** — exposing only essential operations via interfaces or abstract classes while hiding internal steps.\n\nEncapsulation answers *\"how do I protect data?\"*; abstraction answers *\"what behavior should callers see?\"*."
+    },
+    {
+      "id": 26,
+      "question": "What is the difference between Dependency Inversion and Dependency Injection?",
+      "answer": "- **Dependency Inversion (DIP):** A **design principle** (the D in SOLID) — high-level modules should depend on **abstractions (interfaces)**, not concrete classes.\n- **Dependency Injection (DI):** A **technique/pattern** to implement DIP by passing dependencies from outside (e.g., via constructor in Spring) instead of creating them with `new`."
+    },
+    {
+      "id": 27,
+      "question": "What is the difference between Adapter, Decorator, Proxy, and Facade patterns?",
+      "answer": "- **Adapter:** Converts one incompatible interface into another expected interface.\n- **Decorator:** Wraps an object to **dynamically add behavior** (`BufferedInputStream(new FileInputStream(...))`).\n- **Proxy:** Controls access to another object (security, lazy loading, Spring `@Transactional`, Hibernate proxies).\n- **Facade:** Provides one **simplified interface** over a complex subsystem."
+    },
+    {
+      "id": 28,
+      "question": "What is the Builder design pattern in Java?",
+      "answer": "The **Builder** pattern constructs complex objects step by step, avoiding confusing \"telescoping constructors\" with many parameters (especially optional ones).\n\n```java\nUser user = User.builder()\n    .name(\"Alex\")\n    .email(\"alex@example.com\")\n    .role(\"USER\")\n    .build();\n```\n\nCommon in Java (`StringBuilder`, `HttpRequest.newBuilder()`, Lombok `@Builder`)."
+    },
+    {
+      "id": 29,
+      "question": "What is the Factory design pattern?",
+      "answer": "The **Factory** pattern centralizes object creation inside a factory method/class so callers depend only on an interface, not concrete `new` calls — making it easy to add new implementations (e.g., `PaymentFactory.create(\"UPI\")` returning `UpiPayment`)."
+    },
+    {
+      "id": 30,
+      "question": "What is the Strategy design pattern?",
+      "answer": "The **Strategy** pattern encapsulates interchangeable algorithms behind a common interface so they can be swapped at runtime without giant `if/else` or `switch` blocks. Example: passing different `Comparator` implementations to `list.sort(...)` or switching payment/discount strategies in Spring."
+    },
+    {
+      "id": 31,
+      "question": "What is the Observer design pattern?",
+      "answer": "The **Observer** pattern defines a one-to-many dependency where a subject notifies all registered listeners automatically when state changes. Examples: Spring's `ApplicationEventPublisher` / `@EventListener`, GUI click listeners, and reactive streams."
+    },
+    {
+      "id": 32,
+      "question": "What is the DRY, KISS, and YAGNI principle?",
+      "answer": "- **DRY (Don't Repeat Yourself):** Avoid duplicating business logic or rules; extract shared reusable code.\n- **KISS (Keep It Simple, Stupid):** Prefer simple, readable solutions over clever over-engineered ones.\n- **YAGNI (You Aren't Gonna Need It):** Don't build speculative features until they are actually required."
+    },
+    {
+      "id": 33,
+      "question": "What is the Law of Demeter (Principle of Least Knowledge)?",
+      "answer": "An object should talk only to its **immediate friends** and avoid long \"train-wreck\" chains like `order.getCustomer().getAddress().getCity().getZip()` — which tightly couple callers to internal structures. Instead, delegate cleanly (`order.getShippingZip()`)."
+    },
+    {
+      "id": 34,
+      "question": "Can a constructor be private in Java?",
+      "answer": "**Yes!** A `private` constructor prevents direct instantiation from outside the class. Common uses:\n1. **Singleton pattern** (control single instance)\n2. **Utility classes** with only `static` methods (like `java.lang.Math` or `Collections`)\n3. **Static factory methods** (like `LocalDate.of(...)`)"
+    },
+    {
+      "id": 35,
+      "question": "Can an abstract class have a constructor and main() method?",
+      "answer": "**Yes to both!**\n- An abstract class **cannot** be instantiated directly with `new`, **but** it can have a constructor that initializes shared parent fields (invoked by subclasses via `super()`).\n- It can also declare `static` methods, including `public static void main(String[] args)`."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "topic": "Java JDBC",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is JDBC in Java?",
+      "answer": "JDBC (Java Database Connectivity) is a Java API used to connect Java applications to databases, execute SQL statements, and process results."
+    },
+    {
+      "id": 2,
+      "question": "What are the main components of JDBC?",
+      "answer": "The main JDBC components include DriverManager, Driver, Connection, Statement, PreparedStatement, CallableStatement, and ResultSet."
+    },
+    {
+      "id": 3,
+      "question": "What are the steps to connect a Java application to a database using JDBC?",
+      "answer": "The typical steps are: obtain a database connection, create a statement, execute SQL, process the results if any, and close resources. Modern JDBC drivers are usually loaded automatically."
+    },
+    {
+      "id": 4,
+      "question": "What is DriverManager in JDBC?",
+      "answer": "DriverManager manages JDBC drivers and provides methods such as getConnection() to establish database connections."
+    },
+    {
+      "id": 5,
+      "question": "What is the Connection interface?",
+      "answer": "Connection represents an active session between a Java application and a database. It is used to create statements and manage transactions."
+    },
+    {
+      "id": 6,
+      "question": "What is the difference between Statement and PreparedStatement?",
+      "answer": "Statement executes SQL strings directly. PreparedStatement supports parameterized SQL, helps prevent SQL injection when used correctly, and may improve performance when statements are reused."
+    },
+    {
+      "id": 7,
+      "question": "What is CallableStatement in JDBC?",
+      "answer": "CallableStatement is used to execute stored procedures and supports input, output, and input-output parameters."
+    },
+    {
+      "id": 8,
+      "question": "What is ResultSet in JDBC?",
+      "answer": "ResultSet represents the tabular data returned by a query. Its next() method moves the cursor to the next row."
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between execute(), executeQuery(), and executeUpdate()?",
+      "answer": "execute() can execute SQL that returns a result set or an update count. executeQuery() is used for queries that return a ResultSet. executeUpdate() is used for INSERT, UPDATE, DELETE, and certain other statements, returning an update count."
+    },
+    {
+      "id": 10,
+      "question": "What is a JDBC driver?",
+      "answer": "A JDBC driver is a software component that enables Java applications to communicate with a particular database."
+    },
+    {
+      "id": 11,
+      "question": "What are the types of JDBC drivers?",
+      "answer": "The traditional JDBC driver types are Type 1: JDBC-ODBC Bridge, Type 2: Native-API, Type 3: Network Protocol, and Type 4: Thin Driver. Type 4 drivers are commonly used today."
+    },
+    {
+      "id": 12,
+      "question": "What is SQLException?",
+      "answer": "SQLException is a checked exception that provides information about database access errors, including an error message, SQL state, and vendor-specific error code."
+    },
+    {
+      "id": 13,
+      "question": "What is the purpose of Class.forName() in JDBC?",
+      "answer": "Class.forName() loads a class by name. Historically, it was commonly used to register JDBC drivers explicitly. Modern JDBC drivers generally support automatic driver discovery."
+    },
+    {
+      "id": 14,
+      "question": "What is a transaction in JDBC?",
+      "answer": "A transaction is a group of database operations treated as one logical unit of work that can be committed or rolled back."
+    },
+    {
+      "id": 15,
+      "question": "What is the difference between commit() and rollback()?",
+      "answer": "commit() permanently applies the current transaction's changes, while rollback() undoes uncommitted changes in the current transaction."
+    },
+    {
+      "id": 16,
+      "question": "What is auto-commit mode in JDBC?",
+      "answer": "When auto-commit is enabled, each SQL statement is committed automatically when it completes successfully. It is enabled by default for a newly created JDBC connection."
+    },
+    {
+      "id": 17,
+      "question": "How can we prevent SQL injection in JDBC?",
+      "answer": "Use PreparedStatement with parameter placeholders instead of concatenating untrusted input into SQL strings."
+    },
+    {
+      "id": 18,
+      "question": "What is the difference between ResultSet and RowSet?",
+      "answer": "ResultSet represents query results and is commonly connected to an active database connection. RowSet extends the ResultSet interface and can provide additional features, including disconnected operation in implementations such as CachedRowSet."
+    },
+    {
+      "id": 19,
+      "question": "What is batch processing in JDBC?",
+      "answer": "Batch processing groups multiple SQL operations for execution using methods such as addBatch() and executeBatch(), potentially reducing database communication overhead."
+    },
+    {
+      "id": 20,
+      "question": "What is a DatabaseMetaData interface?",
+      "answer": "DatabaseMetaData provides information about the database, its supported features, tables, SQL capabilities, and driver details."
+    },
+    {
+      "id": 21,
+      "question": "What is ResultSetMetaData?",
+      "answer": "ResultSetMetaData provides information about the columns in a ResultSet, such as column names, data types, and column counts."
+    },
+    {
+      "id": 22,
+      "question": "What is connection pooling in JDBC?",
+      "answer": "Connection pooling reuses database connections instead of creating a new physical connection for every request, improving performance and resource utilization."
+    },
+    {
+      "id": 23,
+      "question": "What is the difference between forward-only and scrollable ResultSet?",
+      "answer": "A forward-only ResultSet moves through rows in one direction. A scrollable ResultSet supports moving the cursor backward or to specific positions, depending on the result set type."
+    },
+    {
+      "id": 24,
+      "question": "How do you close JDBC resources safely?",
+      "answer": "Use try-with-resources for Connection, Statement, PreparedStatement, and ResultSet objects that implement AutoCloseable. This ensures resources are closed automatically."
+    },
+    {
+      "id": 25,
+      "question": "How do you insert data into a database using JDBC?",
+      "answer": "Create a Connection, prepare an INSERT statement using PreparedStatement, set the parameter values, and call executeUpdate(). Close the resources using try-with-resources."
+    },
+    {
+      "id": 26,
+      "question": "What is the difference between DataSource and DriverManager?",
+      "answer": "- **`DriverManager`:** Opens a **brand-new physical DB connection** on every `getConnection()` call (slow, no pooling, not recommended for production).\n- **`DataSource` (`javax.sql.DataSource`):** Standard enterprise factory supporting **connection pooling** (e.g., **HikariCP**), JNDI lookup, and Spring Boot auto-configuration."
+    },
+    {
+      "id": 27,
+      "question": "What is HikariCP and why is it the default in Spring Boot?",
+      "answer": "**HikariCP** is an ultra-fast, lightweight JDBC **connection pool** used by default in Spring Boot. Key settings:\n\n- `maximum-pool-size` (e.g., 10–20 for typical apps; bigger isn't always faster!)\n- `connection-timeout` (max wait ms for a pooled connection)\n- `idle-timeout` / `max-lifetime` (keep below DB/cloud proxy idle timeouts)\n- `leak-detection-threshold` (logs stack traces if a connection isn't returned promptly)"
+    },
+    {
+      "id": 28,
+      "question": "How do you retrieve auto-generated primary keys in JDBC?",
+      "answer": "Pass **`Statement.RETURN_GENERATED_KEYS`** when creating the `PreparedStatement`, execute the `INSERT`, and read `getGeneratedKeys()`:\n\n```java\ntry (PreparedStatement ps = conn.prepareStatement(\n        \"INSERT INTO users(name) VALUES(?)\", Statement.RETURN_GENERATED_KEYS)) {\n    ps.setString(1, \"Alex\");\n    ps.executeUpdate();\n    try (ResultSet rs = ps.getGeneratedKeys()) {\n        if (rs.next()) long id = rs.getLong(1);\n    }\n}\n```"
+    },
+    {
+      "id": 29,
+      "question": "What are the ResultSet types and concurrency modes in JDBC?",
+      "answer": "### Types (Cursor Movement)\n- **`TYPE_FORWARD_ONLY` *(default)*:** Moves forward only (`next()`).\n- **`TYPE_SCROLL_INSENSITIVE`:** Scrolls forward/backward; ignores concurrent DB changes.\n- **`TYPE_SCROLL_SENSITIVE`:** Scrolls both ways; reflects live DB changes (if driver supports).\n\n### Concurrency Modes\n- **`CONCUR_READ_ONLY` *(default)*:** Cannot update rows through the `ResultSet`.\n- **`CONCUR_UPDATABLE`:** Allows in-place `updateRow()` / `insertRow()` / `deleteRow()`."
+    },
+    {
+      "id": 30,
+      "question": "What is setFetchSize() in JDBC?",
+      "answer": "`statement.setFetchSize(1000)` tells the JDBC driver how many rows to fetch per network round-trip when streaming very large result sets (avoiding `OutOfMemoryError`). On PostgreSQL, remember `conn.setAutoCommit(false)` is required for `setFetchSize()` cursor streaming to take effect!"
+    },
+    {
+      "id": 31,
+      "question": "What is a Savepoint in JDBC?",
+      "answer": "A **`Savepoint`** marks an intermediate checkpoint inside a transaction so you can **partially roll back** without undoing earlier work:\n\n```java\nconn.setAutoCommit(false);\nSavepoint sp = conn.setSavepoint(\"afterStep1\");\ntry {\n    step2();\n} catch (SQLException e) {\n    conn.rollback(sp); // Keeps step1 intact!\n}\nconn.commit();\n```"
+    },
+    {
+      "id": 32,
+      "question": "How do you handle NULL values in JDBC?",
+      "answer": "- **Writing `NULL`:** Use `ps.setNull(index, Types.VARCHAR)` (or `setObject(index, val)`).\n- **Reading `NULL`:** Primitive getters like `rs.getInt(\"age\")` return **`0`** (not `null`!) when the DB column is `NULL`. Call **`rs.wasNull()`** immediately afterward, or use `rs.getObject(\"age\", Integer.class)`."
+    },
+    {
+      "id": 33,
+      "question": "What is the difference between java.sql.Date, Timestamp, and java.time in JDBC?",
+      "answer": "Modern JDBC 4.2+ drivers (including PostgreSQL) map **`java.time`** types directly — always prefer them over legacy `java.sql.Date`/`Timestamp`:\n\n- SQL `DATE` ↔ **`LocalDate`**\n- SQL `TIME` ↔ **`LocalTime`**\n- SQL `TIMESTAMP` ↔ **`LocalDateTime`**\n- SQL `TIMESTAMPTZ` ↔ **`OffsetDateTime` / `Instant`**"
+    },
+    {
+      "id": 34,
+      "question": "What are BLOB and CLOB in JDBC?",
+      "answer": "- **`BLOB` (Binary Large Object):** Stores large raw binary data (images, PDFs, audio). In PostgreSQL, typically `BYTEA` (or Large Objects).\n- **`CLOB` (Character Large Object):** Stores very large text data. In PostgreSQL, **`TEXT`** handles arbitrarily large strings cleanly.\n\n*Best practice:* Store large media files in object storage (S3/R2/GCS) and keep only their URL/metadata in PostgreSQL!"
+    },
+    {
+      "id": 35,
+      "question": "What is Spring JdbcTemplate and how does it compare to raw JDBC?",
+      "answer": "`JdbcTemplate` removes repetitive raw JDBC boilerplate (opening/closing connections, statements, `ResultSet` loops, catching checked `SQLException`). It translates vendor SQL errors into Spring's clean unchecked `DataAccessException` hierarchy.\n\n- **`RowMapper<T>`:** Maps **1 row → 1 Java object** (most common).\n- **`ResultSetExtractor<T>`:** Processes the **entire `ResultSet`** (great for manual parent-child grouping).\n\n*Spring Boot 3.2+:* Also offers fluent **`JdbcClient`**!"
+    },
+    {
+      "id": 36,
+      "question": "How do you optimize batch inserts in JDBC with PostgreSQL?",
+      "answer": "1. Disable auto-commit (`conn.setAutoCommit(false)`).\n2. Use `PreparedStatement.addBatch()` and flush every **500–1,000 rows** via `executeBatch()` + `clearBatch()`.\n3. Add **`?reWriteBatchedInserts=true`** to your PostgreSQL JDBC URL — this rewrites individual `INSERT`s into multi-row `INSERT ... VALUES (...), (...), (...)`, boosting throughput **5–20x**!"
+    },
+    {
+      "id": 37,
+      "question": "How do you use OUT parameters with CallableStatement?",
+      "answer": "Register `OUT` parameters with `registerOutParameter(index, Types.INTEGER)` before executing the stored procedure, then read the returned value after `execute()`:\n\n```java\ntry (CallableStatement cs = conn.prepareCall(\"{call get_user_count(?)}\")) {\n    cs.registerOutParameter(1, Types.INTEGER);\n    cs.execute();\n    int count = cs.getInt(1);\n}\n```"
+    },
+    {
+      "id": 38,
+      "question": "What causes JDBC connection leaks and how do you prevent them?",
+      "answer": "Connection leaks happen when connections are checked out from the pool and **never closed/returned** (e.g., an exception skips `conn.close()`). Eventually the pool exhausts and requests hang with `Connection is not available`.\n\n**Prevention:** Always wrap `Connection`, `Statement`, and `ResultSet` in **`try-with-resources`** (or let Spring's `@Transactional` / `JdbcTemplate` manage them), and enable HikariCP `leak-detection-threshold`."
+    },
+    {
+      "id": 39,
+      "question": "How do you set transaction isolation level in JDBC?",
+      "answer": "Call `conn.setTransactionIsolation(...)` using standard constants:\n\n- `Connection.TRANSACTION_READ_UNCOMMITTED`\n- `Connection.TRANSACTION_READ_COMMITTED` *(PostgreSQL default)*\n- `Connection.TRANSACTION_REPEATABLE_READ`\n- `Connection.TRANSACTION_SERIALIZABLE`"
+    },
+    {
+      "id": 40,
+      "question": "What is SQLWarning in JDBC?",
+      "answer": "`SQLWarning` is a subclass of `SQLException` representing **non-fatal database warnings** (like data truncation notices or PostgreSQL `NOTICE` messages). Unlike exceptions, they aren't thrown automatically — inspect them with `conn.getWarnings()` or `stmt.getWarnings()`."
+    }
+  ]
+}

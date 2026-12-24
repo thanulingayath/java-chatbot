@@ -1,0 +1,135 @@
+{
+  "topic": "JavaServer Pages (JSP)",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is JSP (JavaServer Pages)?",
+      "answer": "**JSP (JavaServer Pages)** is a server-side view technology for building dynamic web pages by embedding Java expressions, tags (JSTL), and Expression Language (EL) inside HTML. Behind the scenes, the Servlet container **translates every `.jsp` file into a Java Servlet** and compiles it before executing."
+    },
+    {
+      "id": 2,
+      "question": "What is the JSP lifecycle?",
+      "answer": "Every JSP goes through **7 phases** managed by the Servlet container:\n\n1. **Translation:** `.jsp` → generated `.java` Servlet source file.\n2. **Compilation:** `.java` → `.class` bytecode.\n3. **Classloading:** Container loads the compiled Servlet class.\n4. **Instantiation:** Creates an instance of the Servlet.\n5. **Initialization:** Calls `jspInit()` **once**.\n6. **Request Processing:** Calls `_jspService(request, response)` for **each request**.\n7. **Destruction:** Calls `jspDestroy()` before unloading.\n\n*Note:* Translation and compilation happen only on the **first request** (or when the `.jsp` file changes)."
+    },
+    {
+      "id": 3,
+      "question": "What are JSP directives?",
+      "answer": "Directives (`<%@ ... %>`) give instructions to the JSP translator at translation time. There are **3 types**:\n\n1. **`page` directive:** Sets page attributes (`contentType`, `import`, `errorPage`, `isErrorPage`, `session`).\n   - Example: `<%@ page contentType=\"text/html;charset=UTF-8\" import=\"java.util.*\" %>`\n2. **`include` directive:** **Statically** merges another file's content at **translation time**.\n   - Example: `<%@ include file=\"header.jsp\" %>`\n3. **`taglib` directive:** Imports custom or JSTL tag libraries.\n   - Example: `<%@ taglib prefix=\"c\" uri=\"jakarta.tags.core\" %>`"
+    },
+    {
+      "id": 4,
+      "question": "What are JSP scripting elements?",
+      "answer": "Classic JSP provides 3 scripting tags (modern apps prefer **EL + JSTL** instead):\n\n- **Scriptlet (`<% code %>`):** Java statements placed inside `_jspService()`.\n- **Expression (`<%= expr %>`):** Evaluates and prints a value directly to the HTML response (no semicolon).\n- **Declaration (`<%! code %>`):** Declares **class-level** fields or methods outside `_jspService()` *(avoid mutable fields — JSPs are multithreaded!)*."
+    },
+    {
+      "id": 5,
+      "question": "What are the 9 implicit objects in JSP?",
+      "answer": "The container automatically provides **9 implicit objects** inside `_jspService()`:\n\n1. `request` (`HttpServletRequest`)\n2. `response` (`HttpServletResponse`)\n3. `out` (`JspWriter` — writes output)\n4. `session` (`HttpSession`)\n5. `application` (`ServletContext` — app-wide)\n6. `config` (`ServletConfig`)\n7. `pageContext` (`PageContext` — accesses all scopes)\n8. `page` (`Object` — current instance `this`)\n9. `exception` (`Throwable` — available only when `isErrorPage=\"true\"`)"
+    },
+    {
+      "id": 6,
+      "question": "What are the four scopes in JSP?",
+      "answer": "From narrowest to widest lifetime:\n\n1. **`page`:** Current JSP page only.\n2. **`request`:** Single HTTP request (survives `forward()`).\n3. **`session`:** Single user across multiple requests (`HttpSession`).\n4. **`application`:** Entire web application shared by all users (`ServletContext`)."
+    },
+    {
+      "id": 7,
+      "question": "What is the difference between static include directive and dynamic jsp:include action?",
+      "answer": "- **`<%@ include file=\"x.jsp\" %>` (Static):** Merged at **translation time** into one Servlet. Fast, shares local variables, *but* changes in `x.jsp` may not reflect automatically in some containers. Best for unchanging headers/footers.\n- **`<jsp:include page=\"x.jsp\" />` (Dynamic):** Executed at **request time** as a separate resource and its output is included. Supports `<jsp:param>` and dynamic pages."
+    },
+    {
+      "id": 8,
+      "question": "What are JSP action tags?",
+      "answer": "Standard XML-style tags (`<jsp:... />`) executed at **request time**:\n\n- `<jsp:include page=\"...\" />` — dynamically includes output of another resource\n- `<jsp:forward page=\"...\" />` — forwards request server-side to another page/Servlet\n- `<jsp:param name=\"k\" value=\"v\" />` — passes parameters to include/forward\n- `<jsp:useBean>`, `<jsp:setProperty>`, `<jsp:getProperty>` — binds JavaBeans"
+    },
+    {
+      "id": 9,
+      "question": "What is Expression Language (EL) in JSP?",
+      "answer": "**EL (`${...}`)** cleanly accesses JavaBean properties, maps, lists, request/session/application attributes, and parameters **without** writing Java scriptlets.\n\n```jsp\n<h2>Welcome, ${sessionScope.user.name}</h2>\n<p>Total items: ${items.size()}</p>\n```\n\nEL handles `null` values safely (outputs empty string instead of throwing `NullPointerException`)."
+    },
+    {
+      "id": 10,
+      "question": "What is JSTL in JSP?",
+      "answer": "**JSTL (Jakarta/JavaServer Pages Standard Tag Library)** replaces messy Java scriptlets with clean XML tags for control flow, formatting, and string helpers:\n\n- **Core (`c:`):** `<c:if>`, `<c:choose>`, `<c:forEach>`, `<c:out>` *(auto-escapes HTML to prevent XSS!)*\n- **Formatting (`fmt:`):** dates, numbers, currency, i18n bundles\n- **Functions (`fn:`):** `fn:length()`, `fn:contains()`, `fn:toUpperCase()`\n\n```jsp\n<c:forEach var=\"item\" items=\"${items}\">\n    <li><c:out value=\"${item}\" /></li>\n</c:forEach>\n```"
+    },
+    {
+      "id": 11,
+      "question": "How does MVC architecture work with Servlets and JSP?",
+      "answer": "In classic Java web MVC:\n\n- **Model:** Java POJOs / Services / DAOs (business logic + PostgreSQL via JDBC/Hibernate).\n- **Controller (Servlet):** Receives HTTP request, validates input, calls Model, sets attributes (`request.setAttribute(...)`), and forwards via `RequestDispatcher`.\n- **View (JSP + EL + JSTL):** Renders HTML using only the prepared attributes — keeping Java business logic out of HTML."
+    },
+    {
+      "id": 12,
+      "question": "How do you handle errors in JSP?",
+      "answer": "1. **Per-page:** Declare `<%@ page errorPage=\"error.jsp\" %>` on normal JSPs and `<%@ page isErrorPage=\"true\" %>` on `error.jsp` (which unlocks the implicit `exception` object).\n2. **App-wide (`web.xml`):** Map HTTP status codes (`404`, `500`) or Java exception types via `<error-page>`."
+    },
+    {
+      "id": 13,
+      "question": "Why are modern Java apps using React or Thymeleaf instead of JSP?",
+      "answer": "- **JSP** works poorly inside **Spring Boot executable JARs** (requires WAR packaging) and mixes server HTML with legacy servlet container quirks.\n- **Thymeleaf** renders natural HTML templates inside Spring Boot JARs cleanly.\n- **React / Vite / Next.js** (like **JavaForge AI**!) decouple the frontend SPA from the Spring Boot REST API — delivering richer interactivity, faster UI updates, and independent deployment (e.g., Vercel + Render)."
+    },
+    {
+      "id": 14,
+      "question": "How do you prevent XSS attacks in JSP?",
+      "answer": "Never print untrusted user input directly with raw `<%= userInput %>` or unescaped `${userInput}`. Always escape HTML output using **`<c:out value=\"${userInput}\" />`** (escapes `<`, `>`, `&`, `\"` by default) or `fn:escapeXml()`."
+    },
+    {
+      "id": 15,
+      "question": "What is the difference between jspInit(), _jspService(), and jspDestroy()?",
+      "answer": "- **`jspInit()`:** Called **once** when the translated JSP Servlet loads (can be overridden in `<%! ... %>`).\n- **`_jspService(req, res)`:** Generated automatically by the JSP compiler to run on **every request** — you **cannot** override it.\n- **`jspDestroy()`:** Called **once** before unloading to release resources."
+    },
+    {
+      "id": 16,
+      "question": "What are the implicit objects in Expression Language (EL)?",
+      "answer": "EL provides convenient built-in maps:\n\n- **`param` / `paramValues`:** Request query/form parameters (`${param.email}`)\n- **`header` / `headerValues`:** HTTP request headers\n- **`cookie`:** Cookies (`${cookie.JSESSIONID.value}`)\n- **`pageScope`, `requestScope`, `sessionScope`, `applicationScope`:** Scope attribute maps\n- **`pageContext`:** Full `PageContext` object (`${pageContext.request.contextPath}`)\n- **`initParam`:** Context init parameters"
+    },
+    {
+      "id": 17,
+      "question": "How does EL resolve an attribute name without an explicit scope?",
+      "answer": "When you write `${user}`, `pageContext.findAttribute(\"user\")` searches scopes in order from **narrowest to widest** and returns the first match:\n\n1. **`page`** → 2. **`request`** → 3. **`session`** → 4. **`application`**\n\nIf none match, EL returns an empty string (no `NullPointerException`)."
+    },
+    {
+      "id": 18,
+      "question": "What are useful Expression Language (EL) operators?",
+      "answer": "- **Arithmetic:** `+`, `-`, `*`, `/`/`div`, `%`/`mod`\n- **Comparison:** `==`/`eq`, `!=`/`ne`, `<`/`lt`, `>`/`gt`, `<=`/`le`, `>=`/`ge`\n- **Logical:** `&&`/`and`, `||`/`or`, `!`/`not`\n- **`empty`:** Checks if `null`, empty string `\"\"`, or empty collection/array (`${empty cart}`)\n- **Ternary:** `${isLoggedIn ? 'Logout' : 'Sign In'}`"
+    },
+    {
+      "id": 19,
+      "question": "What are the common JSTL Core tags?",
+      "answer": "- **`<c:out value=\"...\" />`:** Safely prints escaped text (prevents XSS).\n- **`<c:if test=\"${cond}\">`:** Single conditional branch.\n- **`<c:choose>` / `<c:when>` / `<c:otherwise>`:** Multi-branch `if/else-if/else`.\n- **`<c:forEach var=\"x\" items=\"${list}\">`:** Loops over collections/ranges.\n- **`<c:set var=\"k\" value=\"v\" scope=\"request\" />` / `<c:remove>`:** Manages scoped attributes.\n- **`<c:url value=\"/items\" />`:** Builds context-aware URLs safely.\n- **`<c:redirect url=\"...\" />`:** Sends an HTTP redirect."
+    },
+    {
+      "id": 20,
+      "question": "What are JSTL Formatting (fmt) tags?",
+      "answer": "JSTL `fmt:` tags handle localization and formatting cleanly:\n- `<fmt:formatDate value=\"${now}\" pattern=\"dd MMM yyyy\" />`\n- `<fmt:formatNumber value=\"${price}\" type=\"currency\" />`\n- `<fmt:setLocale>` / `<fmt:setBundle>` / `<fmt:message key=\"welcome\" />` for i18n multi-language apps."
+    },
+    {
+      "id": 21,
+      "question": "What is the difference between jakarta.tags.core and java.sun.com/jsp/jstl/core?",
+      "answer": "Same Jakarta EE 9+ package transition as Servlets:\n- **Legacy (Java EE / Tomcat 9):** `uri=\"http://java.sun.com/jsp/jstl/core\"`\n- **Modern (Jakarta EE 10 / Tomcat 10+):** `uri=\"jakarta.tags.core\"`"
+    },
+    {
+      "id": 22,
+      "question": "What do session=\"false\", buffer, and autoFlush mean in JSP page directive?",
+      "answer": "- **`session=\"false\"`:** Prevents the JSP from automatically creating an `HttpSession` (saves memory on public/static pages; disables implicit `session` object).\n- **`buffer=\"8kb\"`:** Controls output buffering before flushing to the client.\n- **`autoFlush=\"true\"`:** Automatically flushes the buffer when full (if `false`, throws `IOException` on overflow)."
+    },
+    {
+      "id": 23,
+      "question": "What are JSP Custom Tags and Tag Files?",
+      "answer": "When JSTL isn't enough, you can create reusable custom UI tags in two ways:\n\n1. **Tag Files (`WEB-INF/tags/*.tag`):** Lightweight, JSP-syntax reusable components (e.g., `<my:card title=\"Hello\" />`) — easiest approach.\n2. **Java Tag Handlers (`SimpleTagSupport` + `.tld` descriptor):** Full Java logic behind custom tags."
+    },
+    {
+      "id": 24,
+      "question": "What is the difference between JSP forward and sendRedirect?",
+      "answer": "- **`<jsp:forward page=\"home.jsp\" />`:** Server-side transfer inside the **same HTTP request**; browser URL stays unchanged; preserves `request` attributes.\n- **`<c:redirect url=\"/home.jsp\" />` / `response.sendRedirect(...)`:** Sends HTTP `302` so the browser makes a **new request**; URL updates; loses `request` attributes (use **PRG — Post-Redirect-Get** after form submissions to prevent duplicate submits!)."
+    },
+    {
+      "id": 25,
+      "question": "How do you disable scriptlets in JSP across an entire app?",
+      "answer": "In `web.xml`, add `<scripting-invalid>true</scripting-invalid>` inside `<jsp-property-group>` — forcing clean MVC views using only **EL + JSTL** with zero raw Java code inside HTML."
+    },
+    {
+      "id": 26,
+      "question": "What is the Post-Redirect-Get (PRG) pattern in Servlet/JSP apps?",
+      "answer": "After handling a `POST` form submission (like creating a user or placing an order), **never `forward()` directly to the success JSP** — hitting browser Refresh would resubmit the form!\n\nInstead, respond with **`sendRedirect()`** to a `GET` confirmation page so Refresh safely reloads only the `GET` view."
+    }
+  ]
+}

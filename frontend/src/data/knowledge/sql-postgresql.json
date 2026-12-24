@@ -1,0 +1,195 @@
+{
+  "topic": "SQL & PostgreSQL",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is SQL and what are its main command categories?",
+      "answer": "**SQL (Structured Query Language)** is used to define, query, and manage relational databases.\n\n### 5 Categories of SQL Commands\n1. **DDL (Data Definition Language):** Define schema — `CREATE`, `ALTER`, `DROP`, `TRUNCATE`.\n2. **DML (Data Manipulation Language):** Modify data — `INSERT`, `UPDATE`, `DELETE`.\n3. **DQL (Data Query Language):** Read data — `SELECT`.\n4. **DCL (Data Control Language):** Permissions — `GRANT`, `REVOKE`.\n5. **TCL (Transaction Control Language):** Transactions — `COMMIT`, `ROLLBACK`, `SAVEPOINT`."
+    },
+    {
+      "id": 2,
+      "question": "What is PostgreSQL and why is it popular with Java and Spring Boot?",
+      "answer": "**PostgreSQL** is an open-source, enterprise-grade object-relational database (ORDBMS) known for strict SQL standards compliance, strong ACID reliability, **MVCC** concurrency, rich data types (`JSONB`, arrays, UUID, ranges), full-text search, and advanced indexing (B-Tree, GIN, GiST). It pairs seamlessly with **Hibernate/JPA** and **Spring Boot**."
+    },
+    {
+      "id": 3,
+      "question": "What are the types of SQL constraints and keys?",
+      "answer": "- **`PRIMARY KEY`:** Uniquely identifies each row (`UNIQUE + NOT NULL`).\n- **`FOREIGN KEY`:** Links a row to a primary/unique key in another table to enforce **referential integrity**.\n- **`UNIQUE`:** Ensures all values in a column/group are distinct.\n- **`NOT NULL`:** Disallows `NULL` values.\n- **`CHECK`:** Enforces a custom condition (e.g., `CHECK (age >= 18)`).\n- **`DEFAULT`:** Assigns a fallback value when omitted on `INSERT`."
+    },
+    {
+      "id": 4,
+      "question": "What are the different types of SQL JOINs?",
+      "answer": "- **`INNER JOIN`:** Returns only rows with matching keys in **both** tables.\n- **`LEFT (OUTER) JOIN`:** All rows from the **left** table, plus matched rows from the right (`NULL` when unmatched).\n- **`RIGHT (OUTER) JOIN`:** All rows from the **right** table, plus matched rows from the left.\n- **`FULL (OUTER) JOIN`:** All rows from **both** tables, matching where possible.\n- **`CROSS JOIN`:** Cartesian product (every row paired with every row).\n- **`SELF JOIN`:** Joining a table to itself (e.g., employee → manager).\n\n```sql\nSELECT u.name, o.total\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id;\n```"
+    },
+    {
+      "id": 5,
+      "question": "What is the difference between WHERE and HAVING in SQL?",
+      "answer": "- **`WHERE`:** Filters individual **rows *before*** `GROUP BY` grouping; cannot use aggregate functions (`SUM`, `COUNT`, `AVG`).\n- **`HAVING`:** Filters **grouped results *after*** `GROUP BY`; used with aggregate functions.\n\n```sql\nSELECT department, COUNT(*) AS emp_count\nFROM employees\nWHERE active = true\nGROUP BY department\nHAVING COUNT(*) > 5;\n```"
+    },
+    {
+      "id": 6,
+      "question": "What is the difference between DELETE, TRUNCATE, and DROP?",
+      "answer": "| Command | Category | Removes | `WHERE` | Rollback (PostgreSQL) |\n| :--- | :--- | :--- | :--- | :--- |\n| **`DELETE`** | DML | Selected rows | Yes | Yes |\n| **`TRUNCATE`** | DDL | **All** rows quickly | No | **Yes in PostgreSQL** (transactional DDL!) |\n| **`DROP`** | DDL | Entire table + schema | No | **Yes in PostgreSQL** inside a transaction |\n\n*Fun fact:* Unlike MySQL/Oracle, **PostgreSQL supports transactional DDL**, meaning `DROP`/`TRUNCATE`/`ALTER` can be rolled back if inside a transaction!"
+    },
+    {
+      "id": 7,
+      "question": "What is the difference between UNION and UNION ALL?",
+      "answer": "- **`UNION`:** Combines result sets of two queries and **removes duplicate rows** (requires sorting/hashing — slower).\n- **`UNION ALL`:** Combines all rows **including duplicates** (faster; preferred when duplicates aren't possible or are desired)."
+    },
+    {
+      "id": 8,
+      "question": "What is Database Normalization (1NF, 2NF, 3NF, BCNF)?",
+      "answer": "**Normalization** organizes relational tables to reduce redundancy and prevent insert/update/delete anomalies:\n\n- **1NF:** Atomic (single) values in each cell; no repeating groups/arrays.\n- **2NF:** Satisfies 1NF + no **partial dependency** (non-key columns depend on the *entire* composite primary key).\n- **3NF:** Satisfies 2NF + no **transitive dependency** (non-key columns depend *only* on the primary key, not on other non-key columns).\n- **BCNF:** Stricter 3NF — for every functional dependency `X -> Y`, `X` must be a **super key**."
+    },
+    {
+      "id": 9,
+      "question": "What are ACID properties in databases?",
+      "answer": "**ACID** guarantees reliable transactions:\n\n- **A — Atomicity:** All-or-nothing execution (if one step fails, the entire transaction rolls back).\n- **C — Consistency:** Transitions the database only between valid states honoring all constraints.\n- **I — Isolation:** Concurrent transactions don't corrupt each other's intermediate states.\n- **D — Durability:** Once committed, changes survive crashes or power loss (via **WAL — Write-Ahead Logging** in PostgreSQL)."
+    },
+    {
+      "id": 10,
+      "question": "What are SQL transaction isolation levels?",
+      "answer": "Isolation levels trade concurrency against read anomalies (dirty reads, non-repeatable reads, phantom reads):\n\n1. **`READ UNCOMMITTED`** (in PostgreSQL, behaves like `READ COMMITTED` — dirty reads never occur!)\n2. **`READ COMMITTED`** *(PostgreSQL default)*: Sees only committed data as of each statement.\n3. **`REPEATABLE READ`:** Sees a consistent snapshot as of transaction start (prevents non-repeatable and phantom reads in PostgreSQL).\n4. **`SERIALIZABLE`:** Strictest — guarantees execution equivalent to serial ordering (may raise serialization errors to retry)."
+    },
+    {
+      "id": 11,
+      "question": "What is MVCC in PostgreSQL?",
+      "answer": "**MVCC (Multi-Version Concurrency Control)** is PostgreSQL's mechanism allowing **readers never to block writers and writers never to block readers**.\n\nInstead of overwriting a row in place, PostgreSQL creates a new **row version (tuple)** tagged with transaction IDs (`xmin`/`xmax`). Each transaction reads only the version visible to its snapshot. Old dead tuples are later reclaimed by **`VACUUM` / autovacuum**."
+    },
+    {
+      "id": 12,
+      "question": "What are SQL indexes and index types in PostgreSQL?",
+      "answer": "An **index** speeds up reads (`WHERE`, `JOIN`, `ORDER BY`) at the cost of extra disk space and slightly slower writes.\n\n### PostgreSQL Index Types\n- **`B-Tree` (default):** Equality (`=`) and range (`<`, `>`, `BETWEEN`, `ORDER BY`) queries.\n- **`Hash`:** Simple equality (`=`) lookups.\n- **`GIN` (Generalized Inverted Index):** Essential for **`JSONB`**, arrays, and full-text search.\n- **`GiST`:** Geometric, spatial (PostGIS), and range types.\n- **Partial Index:** Indexes only rows matching a condition (`CREATE INDEX ... WHERE active = true`)."
+    },
+    {
+      "id": 13,
+      "question": "What is a CTE (WITH clause) vs subquery in SQL?",
+      "answer": "A **CTE (Common Table Expression)** defines a named temporary result set using `WITH`, improving readability, reuse, and enabling **recursive queries** (e.g., org charts, folder trees).\n\n```sql\nWITH high_value_orders AS (\n    SELECT user_id, SUM(total) AS spent\n    FROM orders\n    GROUP BY user_id\n    HAVING SUM(total) > 1000\n)\nSELECT u.name, h.spent\nFROM users u\nJOIN high_value_orders h ON h.user_id = u.id;\n```"
+    },
+    {
+      "id": 14,
+      "question": "What are Window Functions in SQL?",
+      "answer": "**Window functions** compute calculations across a related set of rows **without collapsing rows** like `GROUP BY` does.\n\n- **Ranking:** `ROW_NUMBER()`, `RANK()` (gaps on ties), `DENSE_RANK()` (no gaps)\n- **Navigation:** `LAG()`, `LEAD()`, `FIRST_VALUE()`, `LAST_VALUE()`\n- **Aggregates:** `SUM(...) OVER (...)`, `AVG(...) OVER (...)`\n\n```sql\nSELECT name, dept, salary,\n       DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\nFROM employees;\n```"
+    },
+    {
+      "id": 15,
+      "question": "What is EXPLAIN ANALYZE in PostgreSQL?",
+      "answer": "`EXPLAIN ANALYZE` actually **executes** your SQL query and shows both PostgreSQL's planned execution tree and **real runtime timings/row counts**.\n\nUse it to spot:\n- Unexpected **`Seq Scan`** (full table scan) where an index would help\n- Bad row estimates (run `ANALYZE` to refresh stats)\n- Expensive **`Sort`** or **`Hash Join`** spills to disk."
+    },
+    {
+      "id": 16,
+      "question": "What is JSONB in PostgreSQL?",
+      "answer": "PostgreSQL offers two JSON types:\n- **`json`:** Stores exact raw text (re-parsed on every read).\n- **`jsonb` (recommended):** Stores decomposed **binary JSON**, strips whitespace/duplicate keys, supports fast queries (`->`, `->>`, `@>`) and **`GIN` indexes**.\n\nGreat for flexible metadata/preferences alongside structured relational columns."
+    },
+    {
+      "id": 17,
+      "question": "What is the difference between SERIAL, IDENTITY, and UUID in PostgreSQL?",
+      "answer": "- **`SERIAL` / `BIGSERIAL`:** Legacy PostgreSQL shorthand that creates a sequence.\n- **`GENERATED ALWAYS AS IDENTITY` / `GENERATED BY DEFAULT AS IDENTITY`:** Standard SQL replacement (recommended over `SERIAL`).\n- **`UUID`:** 128-bit globally unique identifier (`gen_random_uuid()`). Great for distributed systems and avoiding guessable IDs in public URLs (though slightly larger indexes than `BIGINT`)."
+    },
+    {
+      "id": 18,
+      "question": "What is the difference between a View and a Materialized View in PostgreSQL?",
+      "answer": "- **View:** A saved virtual SQL query; executes fresh on every `SELECT` (always up-to-date, zero extra storage).\n- **Materialized View:** Persists the query result on disk for ultra-fast reads on heavy reports. Must be updated with `REFRESH MATERIALIZED VIEW [CONCURRENTLY] ...`."
+    },
+    {
+      "id": 19,
+      "question": "What is SQL query execution order?",
+      "answer": "Although you write `SELECT` first, SQL evaluates clauses in this logical order:\n\n1. **`FROM` / `JOIN`**\n2. **`WHERE`**\n3. **`GROUP BY`**\n4. **`HAVING`**\n5. **`SELECT`** (including window functions)\n6. **`DISTINCT`**\n7. **`ORDER BY`**\n8. **`LIMIT` / `OFFSET`**\n\nThat's why column aliases defined in `SELECT` can't be used directly in `WHERE`, but *can* be used in `ORDER BY`."
+    },
+    {
+      "id": 20,
+      "question": "How do you back up and restore a PostgreSQL database?",
+      "answer": "PostgreSQL provides built-in CLI tools:\n\n- **Backup:** `pg_dump -Fc -U postgres -d chatbot_db -f backup.dump`\n- **Restore:** `pg_restore -U postgres -d chatbot_db backup.dump`\n- **Plain SQL dump:** `pg_dump -U postgres chatbot_db > backup.sql` and restore with `psql -U postgres chatbot_db < backup.sql`."
+    },
+    {
+      "id": 21,
+      "question": "What are SQL aggregate functions and COUNT(*) vs COUNT(column)?",
+      "answer": "Aggregate functions summarize multiple rows into a single value: `COUNT()`, `SUM()`, `AVG()`, `MIN()`, `MAX()`.\n\n- **`COUNT(*)`:** Counts **all rows**, including rows with `NULL` values.\n- **`COUNT(column)`:** Counts only rows where `column IS NOT NULL`.\n- **`COUNT(DISTINCT column)`:** Counts unique non-null values."
+    },
+    {
+      "id": 22,
+      "question": "How does NULL handling work in SQL (IS NULL, COALESCE, NULLIF)?",
+      "answer": "In SQL, `NULL` means **unknown/missing**, not `0` or `\"\"`. Never use `= NULL` (always evaluates to unknown!) — use **`IS NULL`** or **`IS NOT NULL`**.\n\n- **`COALESCE(a, b, 'fallback')`:** Returns the **first non-null** value.\n- **`NULLIF(a, b)`:** Returns `NULL` if `a = b`, otherwise `a` (prevents divide-by-zero: `total / NULLIF(count, 0)`)."
+    },
+    {
+      "id": 23,
+      "question": "What is the difference between LIKE, ILIKE, and regex in PostgreSQL?",
+      "answer": "- **`LIKE`:** Case-sensitive wildcard matching (`%` = any sequence, `_` = single character).\n- **`ILIKE` *(PostgreSQL extension)*:** **Case-insensitive** wildcard matching (`WHERE email ILIKE '%@gmail.com'`).\n- **`~` / `~*`:** POSIX regular expressions (case-sensitive / case-insensitive)."
+    },
+    {
+      "id": 24,
+      "question": "What is UPSERT (INSERT ... ON CONFLICT) in PostgreSQL?",
+      "answer": "PostgreSQL's **UPSERT** inserts a row or updates it cleanly if a unique/primary key conflict occurs — atomically in one statement!\n\n```sql\nINSERT INTO users (email, name)\nVALUES ('alex@example.com', 'Alex')\nON CONFLICT (email)\nDO UPDATE SET name = EXCLUDED.name\nRETURNING id, email;\n```"
+    },
+    {
+      "id": 25,
+      "question": "What is the RETURNING clause in PostgreSQL?",
+      "answer": "Adding **`RETURNING`** to `INSERT`, `UPDATE`, or `DELETE` immediately sends back the affected columns (like generated `id` or `updated_at`) in a **single round-trip**, eliminating a follow-up `SELECT`."
+    },
+    {
+      "id": 26,
+      "question": "What is the difference between EXISTS, IN, and JOIN?",
+      "answer": "- **`EXISTS`:** Stops scanning as soon as **one** matching row is found (great for large subqueries and immune to `NULL` traps).\n- **`IN`:** Best for small static lists (`WHERE role IN ('ADMIN', 'USER')`). *Watch out:* `NOT IN` returns **zero rows** if the subquery contains any `NULL`! Prefer **`NOT EXISTS`**.\n- **`JOIN`:** Use when you need columns from both tables (can multiply rows on 1-to-many joins)."
+    },
+    {
+      "id": 27,
+      "question": "What is the difference between OFFSET/LIMIT and keyset (cursor) pagination?",
+      "answer": "- **`OFFSET` / `LIMIT`:** Simple (`LIMIT 20 OFFSET 10000`), but gets **progressively slower** on deep pages because Postgres scans and discards skipped rows.\n- **Keyset (Cursor) Pagination:** Uses an indexed condition (`WHERE id < :lastId ORDER BY id DESC LIMIT 20`) — stays **constant O(log n)** even at page 100,000 and avoids skipped/duplicate rows during concurrent inserts!"
+    },
+    {
+      "id": 28,
+      "question": "What is DISTINCT ON in PostgreSQL?",
+      "answer": "`DISTINCT ON (col)` is a super handy PostgreSQL feature that keeps only the **first row per group** according to `ORDER BY` (e.g., latest order per user):\n\n```sql\nSELECT DISTINCT ON (user_id) user_id, id, created_at\nFROM orders\nORDER BY user_id, created_at DESC;\n```"
+    },
+    {
+      "id": 29,
+      "question": "What are CASE WHEN expressions in SQL?",
+      "answer": "`CASE WHEN` adds conditional `if/else` logic directly inside SQL queries (in `SELECT`, `ORDER BY`, or aggregates):\n\n```sql\nSELECT name,\n       CASE\n           WHEN score >= 90 THEN 'A'\n           WHEN score >= 75 THEN 'B'\n           ELSE 'C'\n       END AS grade\nFROM students;\n```"
+    },
+    {
+      "id": 30,
+      "question": "What are INTERSECT and EXCEPT in SQL?",
+      "answer": "Set operators (require matching column counts and types):\n- **`INTERSECT`:** Rows appearing in **both** queries.\n- **`EXCEPT`:** Rows in the **first** query that are **not** in the second (PostgreSQL's version of Oracle's `MINUS`)."
+    },
+    {
+      "id": 31,
+      "question": "What are VACUUM, VACUUM FULL, and ANALYZE in PostgreSQL?",
+      "answer": "- **`VACUUM`:** Reclaims dead MVCC row versions for reuse **without locking** normal reads/writes (handled automatically by **autovacuum**).\n- **`VACUUM FULL`:** Rewrites the entire table to shrink disk size, **but takes an `ACCESS EXCLUSIVE` lock** (blocks everything — use carefully!).\n- **`ANALYZE`:** Refreshes table statistics so the query planner picks accurate indexes and join strategies."
+    },
+    {
+      "id": 32,
+      "question": "What is WAL (Write-Ahead Logging) in PostgreSQL?",
+      "answer": "**WAL** guarantees durability (**D** in ACID): PostgreSQL writes every change sequentially to an append-only log **before** modifying main table pages. After a crash, PostgreSQL replays WAL to restore committed data cleanly. WAL also powers **streaming replication** and **Point-In-Time Recovery (PITR)**."
+    },
+    {
+      "id": 33,
+      "question": "What are Composite Indexes and Covering (INCLUDE) Indexes?",
+      "answer": "- **Composite Index (`(a, b)`):** Follows the **leftmost prefix rule** — speeds up queries filtering on `(a)` or `(a, b)`, not reliably on `(b)` alone.\n- **Covering Index (`CREATE INDEX idx ON users(email) INCLUDE (name)`):** Stores extra non-key columns in the index leaf so PostgreSQL can answer queries via a super-fast **Index-Only Scan** without touching the table heap."
+    },
+    {
+      "id": 34,
+      "question": "What are Foreign Key ON DELETE options?",
+      "answer": "- **`RESTRICT` / `NO ACTION` *(default)*:** Blocks deleting a parent row if child rows still exist.\n- **`CASCADE`:** Automatically deletes all dependent child rows when the parent is deleted.\n- **`SET NULL`:** Keeps child rows but sets their foreign key column to `NULL`.\n- **`SET DEFAULT`:** Resets child FK to its column default value."
+    },
+    {
+      "id": 35,
+      "question": "What are SQL Triggers and Stored Procedures / Functions (PL/pgSQL)?",
+      "answer": "- **Function (`CREATE FUNCTION`):** Returns a scalar/table value; callable inside `SELECT`.\n- **Procedure (`CREATE PROCEDURE`):** Invoked with `CALL`; can run `COMMIT`/`ROLLBACK` inside.\n- **Trigger:** Automatically runs a trigger function `BEFORE` or `AFTER` an `INSERT`, `UPDATE`, or `DELETE` (common for updating `updated_at` timestamps or writing audit logs)."
+    },
+    {
+      "id": 36,
+      "question": "How do you inspect and kill stuck queries in PostgreSQL?",
+      "answer": "Query **`pg_stat_activity`** to view running queries, wait events, and durations:\n\n```sql\nSELECT pid, state, query_start, query\nFROM pg_stat_activity\nWHERE state <> 'idle';\n```\n\n- Gracefully cancel: `SELECT pg_cancel_backend(<pid>);`\n- Force terminate: `SELECT pg_terminate_backend(<pid>);`"
+    },
+    {
+      "id": 37,
+      "question": "What is PgBouncer and why do cloud databases like Neon use poolers?",
+      "answer": "Each PostgreSQL connection spawns an OS backend process (~5–10 MB RAM). **PgBouncer** multiplexes thousands of lightweight app connections onto a small pool of real PostgreSQL connections.\n\n- **Session mode:** Assigned for the whole client connection.\n- **Transaction mode (Neon `-pooler`):** Assigned only during a transaction (highest scalability, but watch out for session-scoped features or server-side prepared statements in older Hibernate/JDBC setups)."
+    },
+    {
+      "id": 38,
+      "question": "What is a correlated subquery vs non-correlated subquery?",
+      "answer": "- **Non-correlated:** Independent — executes **once** before the outer query (`WHERE salary > (SELECT AVG(salary) FROM employees)`).\n- **Correlated:** References a column from the **outer query**, logically evaluated per outer row (often rewritable as a faster **`JOIN`** or **window function**)."
+    }
+  ]
+}

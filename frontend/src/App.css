@@ -901,6 +901,25 @@
   animation: pulseOrb 2.2s ease-in-out infinite;
 }
 
+.status-pill--offline {
+  background: var(--accent-soft);
+  color: var(--text-accent);
+}
+
+.status-pill--offline .status-dot {
+  background: var(--accent-start);
+  box-shadow: 0 0 8px var(--accent-start);
+}
+
+.source-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
