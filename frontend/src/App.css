@@ -1543,8 +1543,19 @@
     z-index: 25;
   }
 
+  .status-pill {
+    padding: 0;
+    background: transparent;
+    gap: 0;
+  }
+
   .status-pill .status-label {
     display: none;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
   }
 
   .msg-content {
@@ -1582,31 +1593,115 @@
 }
 
 @media (max-width: 560px) {
-  .bento-grid {
-    grid-template-columns: 1fr;
+  .topbar {
+    height: 54px;
+    padding: 0 12px;
+  }
+
+  .topbar-left {
     gap: 10px;
   }
 
-  .welcome-stage {
-    padding: 12px 0 18px;
-  }
-
-  .welcome-sub {
-    font-size: 14px;
-    margin-bottom: 22px;
-  }
-
-  .topbar {
-    height: 58px;
-    padding: 0 12px;
+  .topbar-title-group {
+    gap: 8px;
   }
 
   .topbar-title {
     font-size: 14.5px;
   }
 
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
   .chat-scroll {
-    padding: 16px 12px 10px;
+    padding: 18px 14px 10px;
+  }
+
+  .welcome-stage {
+    margin: 0;
+    padding: 8px 0 12px;
+  }
+
+  .brand-mark--lg {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    animation: none;
+  }
+
+  .brand-mark--lg svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .welcome-badge {
+    margin: 12px 0 10px;
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .welcome-title {
+    font-size: 24px;
+    line-height: 1.18;
+    margin-bottom: 8px;
+  }
+
+  .welcome-sub {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    max-width: 330px;
+  }
+
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .bento-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 11px 36px 11px 12px;
+    gap: 11px;
+    border-radius: 14px;
+  }
+
+  .bento-icon-row {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .bento-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .bento-category {
+    display: none;
+  }
+
+  .bento-question {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  .bento-arrow {
+    position: absolute;
+    top: 50%;
+    bottom: auto;
+    right: 12px;
+    transform: translateY(-50%);
+    opacity: 0.55;
+  }
+
+  .bento-card:hover .bento-arrow {
+    transform: translateY(-50%) translateX(2px);
   }
 
   .msg-bubble {
@@ -1625,16 +1720,32 @@
 
   .pill-btn {
     padding: 0 10px;
+    height: 34px;
+  }
+
+  .composer-area {
+    padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg-canvas) 65%, transparent);
   }
 
   .composer-box {
-    padding: 8px 8px 8px 14px;
-    border-radius: 18px;
+    align-items: center;
+    padding: 6px 6px 6px 14px;
+    border-radius: 24px;
+    gap: 8px;
+  }
+
+  .composer-textarea {
+    font-size: 16px;
+    min-height: 22px;
+    line-height: 1.4;
+    padding: 6px 0;
   }
 
   .send-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
   }
 }
 

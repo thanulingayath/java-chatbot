@@ -628,8 +628,7 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
                   What do you want to master in <span>Java</span> today?
                 </h1>
                 <p className="welcome-sub">
-                  Ask anything about Collections, Multithreading, JDBC, Servlets, or Exception
-                  Handling — or pick a starter card below.
+                  Core Java, OOP, Collections, Threads, SQL, Hibernate, JPA &amp; Spring Boot.
                 </p>
 
                 <div className="bento-grid">
@@ -742,7 +741,7 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
                 value={inputQuestion}
                 onChange={(e) => setInputQuestion(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask any Advanced Java question (e.g. What is HashMap?)..."
+                placeholder="Ask a Java or Spring question..."
                 disabled={loading}
                 className="composer-textarea"
                 aria-label="Message input"
