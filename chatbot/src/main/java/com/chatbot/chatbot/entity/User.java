@@ -1,10 +1,13 @@
 package com.chatbot.chatbot.entity;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
@@ -21,8 +24,17 @@ public class User {
 	@NotBlank
 	private String password;
 	private String role;
+	@Column(name = "created_at", updatable = false)
+	private Instant createdAt;
 
 	public User() {
+	}
+
+	@PrePersist
+	protected void onCreate() {
+		if (this.createdAt == null) {
+			this.createdAt = Instant.now();
+		}
 	}
 
 	public Long getId() {
@@ -63,6 +75,14 @@ public class User {
 
 	public void setRole(String role) {
 		this.role = role;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
 	}
 
 }
