@@ -1,0 +1,194 @@
+:root,
+[data-theme='dark'] {
+  --bg-canvas: #090b10;
+  --bg-sidebar: rgba(14, 17, 25, 0.92);
+  --bg-surface: rgba(18, 22, 33, 0.78);
+  --bg-surface-solid: #131722;
+  --bg-surface-hover: rgba(255, 255, 255, 0.055);
+  --bg-input: rgba(15, 19, 29, 0.92);
+  --bg-user-bubble: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+  --bg-code: #0d111a;
+  --bg-code-header: #161b28;
+  --bg-inline-code: rgba(245, 158, 11, 0.14);
+  --bg-chip: rgba(255, 255, 255, 0.035);
+  --bg-chip-hover: rgba(245, 158, 11, 0.1);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa4b2;
+  --text-muted: #64748b;
+  --text-accent: #fbbf24;
+  --text-inline-code: #fcd34d;
+
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(245, 158, 11, 0.4);
+
+  --accent-start: #f59e0b;
+  --accent-end: #ea580c;
+  --accent-glow: rgba(245, 158, 11, 0.28);
+  --accent-soft: rgba(245, 158, 11, 0.12);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+
+  --shadow-lg: 0 24px 70px -20px rgba(0, 0, 0, 0.75);
+  --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-accent: 0 10px 28px -8px rgba(234, 88, 12, 0.5);
+  --grid-color: rgba(255, 255, 255, 0.03);
+  --glow-one: rgba(245, 158, 11, 0.14);
+  --glow-two: rgba(56, 189, 248, 0.1);
+}
+
+[data-theme='light'] {
+  --bg-canvas: #f5f6fa;
+  --bg-sidebar: rgba(255, 255, 255, 0.92);
+  --bg-surface: rgba(255, 255, 255, 0.85);
+  --bg-surface-solid: #ffffff;
+  --bg-surface-hover: rgba(15, 23, 42, 0.045);
+  --bg-input: #ffffff;
+  --bg-user-bubble: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+  --bg-code: #0f172a;
+  --bg-code-header: #1e293b;
+  --bg-inline-code: rgba(234, 88, 12, 0.1);
+  --bg-chip: #ffffff;
+  --bg-chip-hover: #fff7ed;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-accent: #c2410c;
+  --text-inline-code: #c2410c;
+
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.15);
+  --border-accent: rgba(234, 88, 12, 0.4);
+
+  --accent-start: #f59e0b;
+  --accent-end: #ea580c;
+  --accent-glow: rgba(234, 88, 12, 0.18);
+  --accent-soft: rgba(234, 88, 12, 0.1);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.1);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+
+  --shadow-lg: 0 28px 65px -24px rgba(15, 23, 42, 0.16);
+  --shadow-md: 0 12px 30px -14px rgba(15, 23, 42, 0.12);
+  --shadow-accent: 0 10px 26px -8px rgba(234, 88, 12, 0.4);
+  --grid-color: rgba(15, 23, 42, 0.035);
+  --glow-one: rgba(251, 146, 60, 0.18);
+  --glow-two: rgba(56, 189, 248, 0.14);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.45);
+}
+
+/* Keyframes */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseOrb {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes dotBounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}

@@ -1,0 +1,195 @@
+{
+  "topic": "Hibernate & JPA",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is ORM (Object-Relational Mapping)?",
+      "answer": "**ORM (Object-Relational Mapping)** maps Java classes/objects directly to relational database tables/rows — letting you persist and query objects instead of writing repetitive boilerplate JDBC SQL, `PreparedStatement` binding, and `ResultSet` parsing.\n\n- **Class** ↔ Table\n- **Object instance** ↔ Row\n- **Field** ↔ Column\n- **Object reference** ↔ Foreign key"
+    },
+    {
+      "id": 2,
+      "question": "What is the difference between JPA and Hibernate?",
+      "answer": "- **JPA (Jakarta Persistence API):** The **specification/standard** (interfaces and annotations like `@Entity`, `@Id`, `@ManyToOne`, `EntityManager`). It contains *no implementation*.\n- **Hibernate:** The most popular **implementation** (provider) of JPA, plus extra Hibernate-specific features (caching, HQL, filters, `@CreationTimestamp`).\n\n*Best practice:* Code against **JPA interfaces** (`jakarta.persistence.*`) so your app stays portable and decoupled — **Spring Data JPA** uses Hibernate under the hood by default."
+    },
+    {
+      "id": 3,
+      "question": "What are the four Entity lifecycle states in Hibernate and JPA?",
+      "answer": "Every entity object moves through **4 states**:\n\n1. **Transient (New):** Created with `new User()`; not associated with any `EntityManager`/`Session` or database row.\n2. **Managed (Persistent):** Associated with the active Persistence Context (after `persist()`, `find()`, or `merge()`). Changes are **automatically tracked** via **dirty checking** and flushed to SQL on commit.\n3. **Detached:** Was managed, but the Persistence Context/transaction closed. Changes are no longer tracked automatically — reattach with `merge()`.\n4. **Removed:** Marked for deletion via `remove()`; executes `DELETE` on flush/commit."
+    },
+    {
+      "id": 4,
+      "question": "What are the core JPA annotations for mapping an Entity?",
+      "answer": "```java\n@Entity\n@Table(name = \"users\")\npublic class User {\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @Column(nullable = false, unique = true, length = 120)\n    private String email;\n\n    @Enumerated(EnumType.STRING)\n    private Role role;\n\n    @Transient // Not saved to DB\n    private String tempToken;\n}\n```\n\n*Tip:* Always use **`EnumType.STRING`** (never default `ORDINAL`, which breaks if enum order changes) and provide a **no-arg constructor** (`public` or `protected`)."
+    },
+    {
+      "id": 5,
+      "question": "What are the primary key generation strategies in JPA (@GeneratedValue)?",
+      "answer": "1. **`GenerationType.IDENTITY`:** Relies on DB auto-increment (`IDENTITY`/`SERIAL` in PostgreSQL). Simple, but disables Hibernate JDBC batch inserts.\n2. **`GenerationType.SEQUENCE` *(best for PostgreSQL!)*:** Fetches IDs from a DB sequence with pre-allocation (`allocationSize`), enabling fast **batch inserts**.\n3. **`GenerationType.UUID` (Hibernate 6 / Jakarta 3.1+):** Automatically generates UUID primary keys.\n4. **`GenerationType.TABLE`:** Simulates sequences using a separate table (slow — rarely used).\n5. **`GenerationType.AUTO`:** Lets Hibernate pick based on database dialect."
+    },
+    {
+      "id": 6,
+      "question": "What are JPA entity relationships (@OneToOne, @OneToMany, @ManyToOne, @ManyToMany)?",
+      "answer": "- **`@OneToOne`:** One row links to one row (e.g., `User` ↔ `Profile`).\n- **`@ManyToOne` / `@OneToMany`:** One `Department` has many `Employee`s. The **`@ManyToOne`** side holds the foreign key column and is the **owning side**; put `mappedBy = \"department\"` on the `@OneToMany` side.\n- **`@ManyToMany`:** Uses a **join table** (`@JoinTable`, e.g., `student_courses`). Prefer `Set` over `List` on `@ManyToMany` to avoid inefficient full delete-and-reinsert queries.\n\n*Best practice:* Maintain helper methods (`addEmployee()` / `removeEmployee()`) to keep bidirectional references in sync."
+    },
+    {
+      "id": 7,
+      "question": "What is the owning side and mappedBy in JPA?",
+      "answer": "In a bidirectional relationship:\n- **Owning side:** The entity whose table contains the **foreign key** (has `@JoinColumn` or `@JoinTable`). Hibernate reads **only** the owning side to persist changes.\n- **Inverse side:** Declares **`mappedBy = \"fieldName\"`** to tell Hibernate \"I'm just the mirror; don't create a second foreign key or extra join table.\""
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between CascadeType and orphanRemoval in JPA?",
+      "answer": "- **`CascadeType`:** Propagates operations (`PERSIST`, `MERGE`, `REMOVE`, `REFRESH`, `ALL`) from parent to child (e.g., saving an `Order` also saves its `OrderItem`s).\n- **`orphanRemoval = true`:** Deletes a child row from the DB if it is **removed from the parent's collection** (e.g., `order.getItems().remove(item)`), even if the parent itself isn't deleted.\n\n*Warning:* Never blindly put `CascadeType.REMOVE` or `ALL` on `@ManyToMany` or `@ManyToOne` — deleting one child could accidentally wipe shared parent records!"
+    },
+    {
+      "id": 9,
+      "question": "What is the difference between LAZY and EAGER fetching in JPA?",
+      "answer": "- **`FetchType.LAZY`:** Delays loading the related entity/collection until your code actually accesses it (creates a Hibernate **proxy**). Default for `@OneToMany` and `@ManyToMany`.\n- **`FetchType.EAGER`:** Loads the relation **immediately** whenever the parent is fetched. Default for `@ManyToOne` and `@OneToOne`.\n\n*Best practice:* Prefer **`LAZY`** everywhere (including `@ManyToOne(fetch = FetchType.LAZY)`), and fetch needed associations explicitly per query using **`JOIN FETCH`** or **`@EntityGraph`**.\n\nAccessing a `LAZY` relation outside an active transaction throws **`LazyInitializationException`**."
+    },
+    {
+      "id": 10,
+      "question": "What is the N+1 select problem in Hibernate and how do you solve it?",
+      "answer": "The **N+1 problem** happens when fetching **N** parent rows executes:\n- **1 query** to load the N parents, plus\n- **N extra queries** (one per parent) to load each parent's child association.\n\n### How to Fix It\n1. **`JOIN FETCH` in JPQL:**\n```java\n@Query(\"SELECT u FROM User u JOIN FETCH u.orders\")\nList<User> findAllWithOrders();\n```\n2. **`@EntityGraph(attributePaths = {\"orders\"})`** on repository methods.\n3. **`@BatchSize(size = 50)`** / `hibernate.default_batch_fetch_size` to load children in batched `IN (...)` queries.\n4. **DTO projections** when you only need specific columns."
+    },
+    {
+      "id": 11,
+      "question": "What is dirty checking in Hibernate?",
+      "answer": "When an entity is **Managed** inside a `@Transactional` Persistence Context, Hibernate keeps a **snapshot** of its initial loaded state. At flush/commit time, it compares current field values to the snapshot — if anything changed, Hibernate **automatically generates and runs an `UPDATE` SQL statement** without needing an explicit `save()` call!"
+    },
+    {
+      "id": 12,
+      "question": "What is the difference between First-Level Cache and Second-Level Cache in Hibernate?",
+      "answer": "- **First-Level Cache (L1):** Enabled **automatically** per **`Session` / `EntityManager`**. Calling `find(User.class, 1L)` twice inside the same transaction hits the DB only once. Cleared when the transaction/session ends.\n- **Second-Level Cache (L2):** **Optional**, shared across sessions at the `SessionFactory` level (using providers like **Ehcache**, **Caffeine**, or **Redis**). Good for frequently read, rarely changing reference data."
+    },
+    {
+      "id": 13,
+      "question": "What is the difference between persist(), merge(), and save() in Hibernate?",
+      "answer": "- **`persist()` (JPA):** Transitions a transient entity to managed (`INSERT`); returns `void`. Throws if entity already has a detached ID.\n- **`merge()` (JPA):** Copies state of a **detached** entity into a managed copy and **returns the managed instance** (use the returned reference!).\n- **`save()` (legacy Hibernate):** Older Hibernate method that returned the ID (deprecated in Hibernate 6 in favor of JPA `persist()`)."
+    },
+    {
+      "id": 14,
+      "question": "What is the difference between JPQL, HQL, Native SQL, and Criteria API?",
+      "answer": "- **JPQL (Jakarta Persistence Query Language):** Object-oriented, DB-independent query language using **entity class & field names** (not table/column names).\n- **HQL:** Hibernate's superset of JPQL.\n- **Native SQL:** Raw PostgreSQL SQL (`nativeQuery = true`) — needed for PostgreSQL-specific features like `JSONB`, CTEs, or window functions.\n- **Criteria API / Specifications:** Type-safe, programmatic query builder ideal for **dynamic search filters**."
+    },
+    {
+      "id": 15,
+      "question": "What is Optimistic Locking vs Pessimistic Locking in JPA?",
+      "answer": "- **Optimistic Locking (`@Version`):** Assumes conflicts are rare. Adds a `version` column; each `UPDATE` checks `WHERE version = ?`. If another transaction modified the row first, throws **`OptimisticLockException`** (great for web apps, high concurrency).\n- **Pessimistic Locking (`@Lock(LockModeType.PESSIMISTIC_WRITE)`):** Immediately locks the DB row (`SELECT ... FOR UPDATE`) until the transaction commits (useful for high-contention operations like bank balance deductions)."
+    },
+    {
+      "id": 16,
+      "question": "What are spring.jpa.hibernate.ddl-auto options?",
+      "answer": "- **`none`:** Hibernate makes no schema changes.\n- **`validate` *(recommended for production with Flyway/Liquibase)*:** Verifies schema matches entities on startup and fails if mismatched.\n- **`update`:** Auto-creates/alters tables to match entities (convenient for development, **risky** in production — never drops unused columns/constraints).\n- **`create`:** Drops and recreates schema on every startup.\n- **`create-drop`:** Creates on startup and drops on shutdown (used in tests)."
+    },
+    {
+      "id": 17,
+      "question": "What is Spring Data JPA and JpaRepository vs CrudRepository?",
+      "answer": "**Spring Data JPA** generates repository implementations automatically from interfaces — eliminating boilerplate DAOs.\n\n- **`CrudRepository`:** Basic CRUD (`save`, `findById`, `findAll`, `deleteById`, `count`).\n- **`ListCrudRepository` / `PagingAndSortingRepository`:** Adds pagination (`Pageable`) and sorting (`Sort`).\n- **`JpaRepository` *(most common)*:** Extends both and adds JPA-specific features (`flush()`, `saveAllAndFlush()`, `getReferenceById()`, batch deletes).\n\nSupports **derived query methods** like `findByEmailIgnoreCase(String email)` and `existsByEmail(String email)`."
+    },
+    {
+      "id": 18,
+      "question": "How does @Transactional work in Spring and Hibernate?",
+      "answer": "`@Transactional` wraps a method (via a **Spring AOP proxy**) so it executes inside a single database transaction — committing on success and **rolling back automatically on unchecked (`RuntimeException`) exceptions** (add `rollbackFor = Exception.class` for checked exceptions).\n\n### Common Gotchas\n- **Self-invocation doesn't work:** Calling `this.otherTransactionalMethod()` inside the same class bypasses the proxy!\n- Only works on **`public`** methods with default proxy mode.\n- Use **`@Transactional(readOnly = true)`** on read-only queries to skip dirty-checking overhead."
+    },
+    {
+      "id": 19,
+      "question": "How does pagination and sorting work in Spring Data JPA?",
+      "answer": "Pass a `Pageable` built with `PageRequest.of(page, size, sort)` to your repository method — Spring generates `LIMIT`, `OFFSET`, and `ORDER BY` automatically:\n\n```java\nPageable pageable = PageRequest.of(0, 20, Sort.by(\"createdAt\").descending());\nPage<User> page = userRepository.findAll(pageable);\n```\n\n`Page<T>` includes both the slice of rows (`getContent()`) and total counts (`getTotalElements()`, `getTotalPages()`). For infinite scroll without an extra `COUNT(*)` query, return **`Slice<T>`**."
+    },
+    {
+      "id": 20,
+      "question": "What is the Persistence Context and EntityManager?",
+      "answer": "The **`EntityManager`** is the primary JPA interface for interacting with the database (`persist`, `find`, `merge`, `remove`, `createQuery`). The **Persistence Context** is the in-memory set of managed entity instances tracked by that `EntityManager` for the lifetime of a transaction (acting as the **L1 cache** and dirty-checking engine)."
+    },
+    {
+      "id": 21,
+      "question": "What are @Embeddable and @Embedded in JPA?",
+      "answer": "They map reusable **Value Objects** (no independent table or ID) directly as columns inside the owning entity's table:\n\n```java\n@Embeddable\npublic class Address {\n    private String city;\n    private String zip;\n}\n@Entity\npublic class User {\n    @Id private Long id;\n    @Embedded private Address address;\n}\n```"
+    },
+    {
+      "id": 22,
+      "question": "What are the inheritance mapping strategies in JPA?",
+      "answer": "1. **`SINGLE_TABLE` *(default, fastest)*:** All subclasses share **one table** with a discriminator column (`dtype`). Subclass columns must be nullable.\n2. **`JOINED` *(normalized)*:** Base table holds common fields; each subclass has its own table joined by PK/FK (cleaner schema, extra JOINs on reads).\n3. **`TABLE_PER_CLASS`:** Separate complete table per concrete class (polymorphic queries use expensive `UNION`s).\n4. **`@MappedSuperclass`:** Shares common fields (like `id`, `createdAt`) without creating a parent table or polymorphic queries."
+    },
+    {
+      "id": 23,
+      "question": "How do you map composite primary keys in JPA (@EmbeddedId vs @IdClass)?",
+      "answer": "Two standard options (both require a `Serializable` key class implementing **`equals()` and `hashCode()`**):\n\n- **`@EmbeddedId` *(recommended)*:** Wraps key fields in an `@Embeddable` class, accessed as `entity.getId().getUserId()`.\n- **`@IdClass`:** Repeats key fields directly on the entity with multiple `@Id` annotations (slightly simpler JPQL queries)."
+    },
+    {
+      "id": 24,
+      "question": "What is @MapsId in JPA?",
+      "answer": "In a `@OneToOne` (or `@ManyToOne`) relationship, **`@MapsId`** lets the child entity **share the exact same primary key** as the parent entity — saving an index and guaranteeing strict 1-to-1 integrity (`UserProfile.id == User.id`)."
+    },
+    {
+      "id": 25,
+      "question": "How should you implement equals() and hashCode() in JPA entities?",
+      "answer": "Using Lombok `@Data` or all mutable fields breaks Hibernate `Set`s and proxies!\n\n### Best Practices\n- Never include lazy collections or bidirectional references (causes `LazyInitializationException` / `StackOverflowError`).\n- Prefer a **constant `hashCode()`** (`getClass().hashCode()`) or a natural immutable business key (like `email`/`uuid`).\n- Compare IDs carefully: two **transient** entities with `id == null` are **not** equal!"
+    },
+    {
+      "id": 26,
+      "question": "Why does returning a JPA entity directly cause JSON infinite recursion?",
+      "answer": "In bidirectional relationships (`User` → `orders` → `user` → `orders`...), Jackson follows both sides endlessly and throws **`StackOverflowError` / `HttpMessageNotWritableException`**.\n\n### Best Fixes\n1. **Return DTOs / Java `record`s *(best practice!)*:** Never expose JPA entities directly in REST APIs.\n2. Or use `@JsonIgnore` / `@JsonManagedReference` + `@JsonBackReference`."
+    },
+    {
+      "id": 27,
+      "question": "What is @Modifying with @Query in Spring Data JPA?",
+      "answer": "Used for bulk `UPDATE` / `DELETE` JPQL or native queries:\n\n```java\n@Modifying(clearAutomatically = true, flushAutomatically = true)\n@Query(\"UPDATE User u SET u.active = false WHERE u.lastLogin < :cutoff\")\nint deactivateInactive(@Param(\"cutoff\") Instant cutoff);\n```\n\nSetting **`clearAutomatically = true`** prevents stale cached entities in the L1 Persistence Context from contradicting the database!"
+    },
+    {
+      "id": 28,
+      "question": "What are DTO projections in Spring Data JPA?",
+      "answer": "Projections fetch **only the columns you need** instead of hydrating full managed entities:\n\n1. **Class / Record constructor expression:** `SELECT new com.app.UserSummary(u.id, u.name) FROM User u`\n2. **Interface-based projection:** Define getter methods matching column aliases — Spring generates proxy implementations automatically (faster reads, zero dirty-checking overhead)."
+    },
+    {
+      "id": 29,
+      "question": "What is JPA Auditing (@CreatedDate, @LastModifiedDate)?",
+      "answer": "Enable **`@EnableJpaAuditing`** on a `@Configuration` class and add `@EntityListeners(AuditingEntityListener.class)` to your base `@MappedSuperclass` entity.\n\nSpring automatically populates **`@CreatedDate`**, **`@LastModifiedDate`**, `@CreatedBy`, and `@LastModifiedBy` on every insert/update!"
+    },
+    {
+      "id": 30,
+      "question": "How do you implement soft deletes in Hibernate?",
+      "answer": "Instead of physically removing rows with `DELETE`, mark them deleted using a flag column:\n\n```java\n@SQLDelete(sql = \"UPDATE users SET deleted = true WHERE id = ?\")\n@SQLRestriction(\"deleted = false\")\n@Entity\npublic class User { ... }\n```\n\nHibernate then automatically turns deletes into updates and filters out deleted rows from entity queries. *(Note: `@SQLRestriction` replaced older `@Where` in Hibernate 6.3+.)*"
+    },
+    {
+      "id": 31,
+      "question": "What is spring.jpa.open-in-view (OSIV) and why should you disable it?",
+      "answer": "**OSIV (`open-in-view=true` by default)** keeps the Hibernate `EntityManager` and database connection open all the way through controller JSON serialization and view rendering.\n\n**Problem:** It masks N+1/lazy-loading bugs and **holds scarce JDBC pool connections** during slow HTTP/JSON work.\n\n*Production recommendation:* Set **`spring.jpa.open-in-view=false`** and load required data cleanly inside `@Transactional` service methods."
+    },
+    {
+      "id": 32,
+      "question": "What is the difference between flush() and commit() in JPA?",
+      "answer": "- **`flush()`:** Synchronizes pending Persistence Context SQL (`INSERT`, `UPDATE`, `DELETE`) to the database **within the current transaction** — changes are still rolled back if the transaction fails!\n- **`commit()`:** Flushes automatically and **permanently commits** the database transaction."
+    },
+    {
+      "id": 33,
+      "question": "What is the difference between findById() and getReferenceById()?",
+      "answer": "- **`findById(id)`:** Immediately executes a **`SELECT`** query and returns `Optional<Entity>`.\n- **`getReferenceById(id)`:** Returns a **lazy proxy** without hitting the DB right away — super fast when you only need a foreign key reference (e.g., `order.setUser(userRepo.getReferenceById(userId))`). Throws `EntityNotFoundException` if accessed when missing."
+    },
+    {
+      "id": 34,
+      "question": "What are @Transactional propagation types in Spring?",
+      "answer": "Propagation controls what happens when one `@Transactional` method calls another:\n\n- **`REQUIRED` *(default)*:** Joins existing transaction, or creates a new one if none exists.\n- **`REQUIRES_NEW`:** Suspends current transaction and starts an **independent** new one (commits/rolls back separately — great for audit logs!).\n- **`SUPPORTS`:** Joins if active, runs non-transactionally otherwise.\n- **`MANDATORY`:** Throws exception if no active transaction exists.\n- **`NEVER`:** Throws exception if an active transaction exists.\n- **`NOT_SUPPORTED`:** Suspends active transaction.\n- **`NESTED`:** Runs inside a JDBC **Savepoint**."
+    },
+    {
+      "id": 35,
+      "question": "What are Flyway and Liquibase and why use them instead of ddl-auto=update?",
+      "answer": "**Flyway** and **Liquibase** are version-controlled **database migration tools** (`V1__create_users.sql`, `V2__add_role.sql`).\n\nUnlike `ddl-auto=update` (which can silently skip column drops, constraint fixes, or data backfills), migrations are repeatable, auditable, and safe for production — pair them with **`spring.jpa.hibernate.ddl-auto=validate`**."
+    },
+    {
+      "id": 36,
+      "question": "What are @DynamicInsert and @DynamicUpdate in Hibernate?",
+      "answer": "By default, Hibernate pre-builds one static `INSERT`/`UPDATE` SQL updating **all columns**.\n- **`@DynamicUpdate`:** Includes **only actually changed columns** in the `UPDATE` SQL (helpful on very wide tables or with DB triggers/concurrent partial updates).\n- **`@DynamicInsert`:** Omits `null` columns so database `DEFAULT` values trigger on insert."
+    },
+    {
+      "id": 37,
+      "question": "What is @EntityGraph in Spring Data JPA?",
+      "answer": "`@EntityGraph` declaratively tells Hibernate which lazy associations to load in a single `LEFT JOIN` query — cleanly solving **N+1** without writing verbose `JOIN FETCH` JPQL:\n\n```java\n@EntityGraph(attributePaths = {\"orders\", \"roles\"})\nList<User> findAll();\n```"
+    },
+    {
+      "id": 38,
+      "question": "What is JpaSpecificationExecutor for dynamic queries?",
+      "answer": "Extend `JpaSpecificationExecutor<Entity>` on your repository to compose reusable, type-safe Criteria predicates dynamically (e.g., optional search filters by name, price range, status, and date) without creating dozens of `findByAAndBOrC` method names."
+    }
+  ]
+}

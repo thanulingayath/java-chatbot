@@ -1,0 +1,160 @@
+{
+  "topic": "Java Exception Handling",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is exception handling in Java?",
+      "answer": "**Exception handling** is Java's structured mechanism for catching and recovering from runtime errors (`try`, `catch`, `finally`, `throw`, `throws`) so programs fail gracefully instead of crashing unexpectedly."
+    },
+    {
+      "id": 2,
+      "question": "What is the Throwable hierarchy in Java?",
+      "answer": "`java.lang.Throwable` is the root of all errors and exceptions:\n\n- **`Error`:** Serious JVM-level problems applications generally should not catch (`OutOfMemoryError`, `StackOverflowError`, `VirtualMachineError`).\n- **`Exception`:** Recoverable conditions:\n  - **Checked Exceptions:** Subclasses of `Exception` *excluding* `RuntimeException` (`IOException`, `SQLException`, `ClassNotFoundException`).\n  - **Unchecked Exceptions:** Subclasses of `RuntimeException` (`NullPointerException`, `IllegalArgumentException`, `ArithmeticException`, `IndexOutOfBoundsException`)."
+    },
+    {
+      "id": 3,
+      "question": "What is the difference between checked and unchecked exceptions?",
+      "answer": "- **Checked Exceptions (Compile-time):** Verified by the compiler — you **must** either catch them (`try-catch`) or declare them (`throws`). Used for external/recoverable failures (e.g., `IOException`, `SQLException`).\n- **Unchecked Exceptions (Runtime):** Not enforced by the compiler. Usually represent programming bugs or invalid inputs (`NullPointerException`, `IllegalArgumentException`).\n\n*Modern trend (Spring/Hibernate):* Frameworks commonly wrap checked exceptions into unchecked exceptions to keep service APIs clean."
+    },
+    {
+      "id": 4,
+      "question": "What is the difference between Error and Exception?",
+      "answer": "- **`Error`:** Severe system/JVM failures outside application control (e.g., `OutOfMemoryError`, `StackOverflowError`). Do **not** catch them in normal business logic.\n- **`Exception`:** Conditions an application can reasonably detect, log, translate, or recover from (e.g., missing file, bad user input, DB timeout)."
+    },
+    {
+      "id": 5,
+      "question": "What is the difference between StackOverflowError and OutOfMemoryError?",
+      "answer": "- **`StackOverflowError`:** Exhausts a thread's **Stack memory** — almost always caused by infinite or overly deep **recursion**.\n- **`OutOfMemoryError`:** Exhausts **Heap** (too many live objects / memory leaks) or **Metaspace** (too many loaded classes)."
+    },
+    {
+      "id": 6,
+      "question": "What are try, catch, and finally blocks?",
+      "answer": "- **`try`:** Wraps risky code that might throw an exception.\n- **`catch`:** Handles a matching exception type (can have multiple `catch` blocks from **most specific → most general**).\n- **`finally`:** Runs whether an exception occurred or not — used for cleanup.\n\n*Rules:* `try` requires at least one `catch` or `finally`. `finally` can follow `try` without `catch`. Avoid `return` inside `finally` because it overrides return values and hides exceptions."
+    },
+    {
+      "id": 7,
+      "question": "When does a finally block NOT execute?",
+      "answer": "A `finally` block almost always runs, **except** when:\n1. `System.exit(status)` is called before `finally`.\n2. The JVM crashes abruptly or the process is killed (`SIGKILL`).\n3. The thread is a **daemon thread** and all user threads exit.\n4. An infinite loop occurs inside `try`/`catch` before reaching `finally`."
+    },
+    {
+      "id": 8,
+      "question": "What is the difference between throw and throws?",
+      "answer": "- **`throw`:** Used *inside* a method body to **actually throw** an exception object (`throw new IllegalArgumentException(\"Invalid ID\");`).\n- **`throws`:** Used in a **method signature** to declare checked exceptions the method may propagate to its caller (`void read() throws IOException`)."
+    },
+    {
+      "id": 9,
+      "question": "What is try-with-resources in Java?",
+      "answer": "Introduced in Java 7, **try-with-resources** automatically closes any resource implementing `AutoCloseable` (like `Connection`, `PreparedStatement`, `ResultSet`, `InputStream`) in reverse order when the block finishes — preventing leaks even when exceptions occur.\n\n```java\ntry (Connection conn = dataSource.getConnection();\n     PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.executeUpdate();\n} // Both closed automatically!\n```"
+    },
+    {
+      "id": 10,
+      "question": "What are suppressed exceptions?",
+      "answer": "In **try-with-resources**, if the `try` block throws an exception **and** `close()` also throws another exception, the primary exception from `try` is thrown while the `close()` exception is attached as a **suppressed exception** (accessible via `e.getSuppressed()`)."
+    },
+    {
+      "id": 11,
+      "question": "What is the difference between final, finally, and finalize?",
+      "answer": "- **`final` (keyword):** Prevents reassignment (variable), overriding (method), or inheritance (class).\n- **`finally` (block):** Always executes after `try`/`catch` for cleanup.\n- **`finalize()` (method):** Deprecated `Object` method (Java 9+) historically invoked before GC — unpredictable and unsafe. Use **`try-with-resources`** instead."
+    },
+    {
+      "id": 12,
+      "question": "How do you create a custom exception in Java?",
+      "answer": "Extend `Exception` (checked) or `RuntimeException` (unchecked) and provide constructors passing the message and optional root `cause`:\n\n```java\npublic class UserNotFoundException extends RuntimeException {\n    public UserNotFoundException(String message) {\n        super(message);\n    }\n    public UserNotFoundException(String message, Throwable cause) {\n        super(message, cause);\n    }\n}\n```"
+    },
+    {
+      "id": 13,
+      "question": "What is exception chaining and exception propagation?",
+      "answer": "- **Exception Propagation:** An uncaught exception bubbles up the call stack from callee to caller until a matching `catch` handles it (or the thread terminates and prints a stack trace).\n- **Exception Chaining:** Wrapping a low-level exception inside a higher-level domain exception while preserving the original `cause` (`throw new ServiceException(\"Save failed\", sqlEx);`) so debugging info isn't lost."
+    },
+    {
+      "id": 14,
+      "question": "What is multi-catch in Java?",
+      "answer": "Since Java 7, a single `catch` block can handle multiple **unrelated** exception types separated by `|`:\n\n```java\ntry {\n    loadData();\n} catch (IOException | SQLException e) {\n    log.error(\"Data load failed\", e);\n}\n```\n\nThe exception variable `e` is implicitly `final` in a multi-catch block, and you cannot combine a parent and its own subclass in the same `|` clause."
+    },
+    {
+      "id": 15,
+      "question": "What are common runtime exceptions in Java?",
+      "answer": "- **`NullPointerException`:** Calling a method or accessing a field on `null` (Java 14+ gives helpful exact variable names).\n- **`ArithmeticException`:** Integer division by zero (`10 / 0`).\n- **`ArrayIndexOutOfBoundsException`:** Invalid array index.\n- **`NumberFormatException`:** Parsing invalid numeric text (`Integer.parseInt(\"abc\")`).\n- **`ClassCastException`:** Invalid object cast.\n- **`IllegalArgumentException`:** Passing an unacceptable argument value."
+    },
+    {
+      "id": 16,
+      "question": "What is the difference between getMessage() and printStackTrace()?",
+      "answer": "- **`getMessage()`:** Returns only the short detail message string.\n- **`printStackTrace()`:** Prints exception type, message, and the full method call stack to `System.err`.\n\n*Production tip:* Use a structured logger (`log.error(\"Request failed\", e)`) instead of `e.printStackTrace()`."
+    },
+    {
+      "id": 17,
+      "question": "What are Java exception handling best practices?",
+      "answer": "1. Catch **specific** exceptions rather than broad `Exception` or `Throwable`.\n2. Never leave **empty `catch` blocks** (\"swallowing exceptions\").\n3. Always preserve the **root cause** when rethrowing/wrapping.\n4. Use **try-with-resources** for closeable resources.\n5. Log **once** at the boundary (e.g., Spring `@RestControllerAdvice`) — avoid log-and-rethrow duplication.\n6. Never expose raw stack traces to API clients; return clean error responses."
+    },
+    {
+      "id": 18,
+      "question": "What is the difference between ClassNotFoundException and NoClassDefFoundError?",
+      "answer": "- **`ClassNotFoundException` (Checked `Exception`):** Thrown when trying to load a class **dynamically by name at runtime** (`Class.forName(\"...\")`) and it isn't found on the classpath.\n- **`NoClassDefFoundError` (`Error`):** The class **was present at compile time**, but is **missing or failed static initialization at runtime** (often caused by JAR version conflicts or a failed `static` initializer block)."
+    },
+    {
+      "id": 19,
+      "question": "What is the difference between IllegalArgumentException and IllegalStateException?",
+      "answer": "- **`IllegalArgumentException`:** The **input parameter** itself is invalid regardless of object state (e.g., `age < 0`).\n- **`IllegalStateException`:** The parameter may be fine, but the **object is not in the right state** for the operation (e.g., calling `start()` on a thread twice, or paying an already cancelled order)."
+    },
+    {
+      "id": 20,
+      "question": "What is ConcurrentModificationException and how do you fix it?",
+      "answer": "Thrown when a fail-fast collection (like `ArrayList` or `HashMap`) is **structurally modified while iterating** using a for-each loop or iterator.\n\n### Ways to Fix It\n1. Use **`iterator.remove()`**.\n2. Use **`list.removeIf(condition)`** (Java 8+).\n3. Collect items to remove in a separate list and call `removeAll()`.\n4. For concurrent multi-thread access, use **`ConcurrentHashMap`** or **`CopyOnWriteArrayList`**."
+    },
+    {
+      "id": 21,
+      "question": "What is UnsupportedOperationException?",
+      "answer": "Thrown when calling a mutating operation (`add`, `remove`, `set`) on a collection that doesn't support it — most commonly **`List.of(...)`**, **`Collections.unmodifiableList(...)`**, or **`Arrays.asList(...)`** (where `add`/`remove` fail). Wrap in `new ArrayList<>(list)` if you need mutability."
+    },
+    {
+      "id": 22,
+      "question": "What is the difference between AutoCloseable and Closeable?",
+      "answer": "- **`AutoCloseable` (`java.lang`, Java 7+):** Single method `void close() throws Exception`. Used by **`try-with-resources`** (implemented by `Connection`, `Statement`, `ResultSet`).\n- **`Closeable` (`java.io`):** Extends `AutoCloseable`, narrows exception to **`IOException`**, and requires `close()` to be **idempotent** (safe to call multiple times)."
+    },
+    {
+      "id": 23,
+      "question": "What are the exception rules when overriding a method?",
+      "answer": "When a subclass overrides a parent method:\n\n1. If the parent declares **no checked exceptions**, the child **cannot** declare new checked exceptions (unchecked exceptions are always allowed).\n2. If the parent declares a checked exception, the child may declare the **same**, a **narrower subclass**, or **none** — never a **broader parent** exception."
+    },
+    {
+      "id": 24,
+      "question": "How do you handle checked exceptions inside Java Streams and lambdas?",
+      "answer": "Standard functional interfaces (`Function`, `Predicate`, `Consumer`) do **not** declare checked exceptions. Clean fixes:\n\n1. Extract a helper method that wraps the checked exception into `UncheckedIOException` or a custom `RuntimeException`.\n2. Write a small generic wrapper utility accepting a throwing functional interface.\n3. Avoid stuffing giant `try-catch` blocks inside inline lambdas."
+    },
+    {
+      "id": 25,
+      "question": "What happens if an exception is thrown in a static initializer block?",
+      "answer": "A `static { ... }` block cannot declare `throws`. If an **unchecked exception** escapes it, the JVM wraps it in **`ExceptionInInitializerError`** and marks the class as unusable (subsequent references throw **`NoClassDefFoundError`**)."
+    },
+    {
+      "id": 26,
+      "question": "What is UncaughtExceptionHandler in Java?",
+      "answer": "`Thread.UncaughtExceptionHandler` catches exceptions that escape a thread's `run()` method so you can log alerts or trigger clean recovery instead of silently dying:\n\n```java\nthread.setUncaughtExceptionHandler((t, ex) ->\n    log.error(\"Thread {} crashed\", t.getName(), ex));\n```"
+    },
+    {
+      "id": 27,
+      "question": "Why are exceptions expensive in Java?",
+      "answer": "The expensive part of creating an exception is **`fillInStackTrace()`**, which walks and snapshots the entire call stack.\n\n*Rule:* **Never use exceptions for normal control flow** (e.g., checking if a key exists or parsing user strings in hot loops) — reserve them for genuinely exceptional failures."
+    },
+    {
+      "id": 28,
+      "question": "What is the difference between AssertionError and Exception?",
+      "answer": "- **`AssertionError` (from `assert condition;`):** Checks internal developer assumptions during testing/development. Assertions are **disabled by default** in production (enabled with `-ea` JVM flag), so never use `assert` for validating user input!"
+    },
+    {
+      "id": 29,
+      "question": "What is ProblemDetail (RFC 7807) in Spring Boot error handling?",
+      "answer": "Spring Boot 3+ / Spring Framework 6+ supports standard **RFC 7807 / RFC 9457 `ProblemDetail`** JSON error responses (`type`, `title`, `status`, `detail`, `instance`) — giving REST APIs a consistent, machine-readable error contract instead of ad-hoc error maps."
+    },
+    {
+      "id": 30,
+      "question": "What is the difference between catch (Exception e) and finally when both try and catch throw?",
+      "answer": "If `try` throws `E1`, `catch` runs and throws `E2`, and `finally` completes normally: **`E2` propagates** (replacing `E1`).\n\nIf `finally` *itself* throws `E3`, **`E3` overrides and swallows both `E1` and `E2`!** That's why you should avoid throwing or returning inside `finally`."
+    },
+    {
+      "id": 31,
+      "question": "What is ExceptionInInitializerError vs StackOverflowError?",
+      "answer": "- **`ExceptionInInitializerError`:** Thrown when a `static` field initializer or `static { ... }` block fails with an uncaught exception during class loading.\n- **`StackOverflowError`:** Thrown when a thread's call stack exceeds its maximum depth (typically infinite recursion or mutual recursion)."
+    }
+  ]
+}

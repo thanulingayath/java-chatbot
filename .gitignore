@@ -1,0 +1,23 @@
+# Eclipse workspace metadata
+.metadata/
+
+# Java / Maven build output
+chatbot/target/
+*.class
+*.jar
+*.war
+
+# Node / Vite frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# Environment files & secrets
+.env
+.env.*
+
+# Archives & OS clutter
+*.zip
+.DS_Store
+Thumbs.db
