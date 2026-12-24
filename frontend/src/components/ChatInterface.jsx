@@ -169,9 +169,10 @@ function CodeBlock({ language, code }) {
 }
 
 function renderInline(str) {
+  if (!str) return null;
   const parts = [];
   let lastIndex = 0;
-  const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\))/g;
+  const regex = /(`([^`]+)`|\*\*([\s\S]+?)\*\*|\*([^*\n]+)\*|\[([^\]]+)\]\(([^)]+)\))/g;
   let match;
 
   while ((match = regex.exec(str)) !== null) {
@@ -181,18 +182,18 @@ function renderInline(str) {
 
     if (match[2] !== undefined) {
       parts.push(
-        <strong key={match.index} className="md-bold">
-          {match[2]}
-        </strong>
-      );
-    } else if (match[3] !== undefined) {
-      parts.push(<em key={match.index}>{match[3]}</em>);
-    } else if (match[4] !== undefined) {
-      parts.push(
         <code key={match.index} className="md-inline-code">
-          {match[4]}
+          {match[2]}
         </code>
       );
+    } else if (match[3] !== undefined) {
+      parts.push(
+        <strong key={match.index} className="md-bold">
+          {renderInline(match[3])}
+        </strong>
+      );
+    } else if (match[4] !== undefined) {
+      parts.push(<em key={match.index}>{renderInline(match[4])}</em>);
     } else if (match[5] !== undefined) {
       parts.push(
         <a
@@ -216,6 +217,61 @@ function renderInline(str) {
   }
 
   return parts.length > 0 ? parts : str;
+}
+
+function parseTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function isTableSeparator(line) {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|')) return false;
+  const cells = parseTableRow(trimmed);
+  return cells.length > 0 && cells.every((cell) => /^:?-{2,}:?$/.test(cell));
+}
+
+function renderTableBlock(headerLine, separatorLine, bodyLines, key) {
+  const headers = parseTableRow(headerLine);
+  const alignments = parseTableRow(separatorLine).map((cell) => {
+    if (cell.startsWith(':') && cell.endsWith(':')) return 'center';
+    if (cell.endsWith(':')) return 'right';
+    return 'left';
+  });
+
+  return (
+    <div key={key} className="md-table-wrap">
+      <table className="md-table">
+        <thead>
+          <tr>
+            {headers.map((h, i) => (
+              <th key={i} style={{ textAlign: alignments[i] || 'left' }}>
+                {renderInline(h)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {bodyLines.map((rowLine, rIdx) => {
+            const cells = parseTableRow(rowLine);
+            return (
+              <tr key={rIdx}>
+                {headers.map((_, cIdx) => (
+                  <td key={cIdx} style={{ textAlign: alignments[cIdx] || 'left' }}>
+                    {renderInline(cells[cIdx] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 function FormattedText({ text }) {
@@ -249,40 +305,78 @@ function FormattedText({ text }) {
           return <CodeBlock key={segIdx} language={seg.language} code={seg.content} />;
         }
 
-        return seg.content.split('\n').map((line, lineIdx) => {
+        const lines = seg.content.split('\n');
+        const elements = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
           const trimmed = line.trim();
-          const key = `${segIdx}-${lineIdx}`;
-          if (!trimmed) return null;
+          const key = `${segIdx}-${i}`;
+
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          // Detect Markdown table (header row + separator row)
+          if (
+            trimmed.includes('|') &&
+            i + 1 < lines.length &&
+            isTableSeparator(lines[i + 1])
+          ) {
+            const headerLine = trimmed;
+            const separatorLine = lines[i + 1].trim();
+            const bodyLines = [];
+            i += 2;
+            while (i < lines.length) {
+              const rowTrimmed = lines[i].trim();
+              if (!rowTrimmed || !rowTrimmed.includes('|')) break;
+              bodyLines.push(rowTrimmed);
+              i++;
+            }
+            elements.push(renderTableBlock(headerLine, separatorLine, bodyLines, key));
+            continue;
+          }
 
           if (/^#{1,3}\s+/.test(trimmed)) {
-            return (
+            elements.push(
               <div key={key} className="md-heading">
                 {renderInline(trimmed.replace(/^#{1,3}\s+/, ''))}
               </div>
             );
+            i++;
+            continue;
           }
 
           if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
-            return (
+            elements.push(
               <div key={key} className="md-list-row">
                 <span className="md-bullet">•</span>
                 <div>{renderInline(trimmed.substring(2))}</div>
               </div>
             );
+            i++;
+            continue;
           }
 
           const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/);
           if (numMatch) {
-            return (
+            elements.push(
               <div key={key} className="md-list-row">
                 <span className="md-num">{numMatch[1]}.</span>
                 <div>{renderInline(numMatch[2])}</div>
               </div>
             );
+            i++;
+            continue;
           }
 
-          return <div key={key}>{renderInline(line)}</div>;
-        });
+          elements.push(<div key={key}>{renderInline(line)}</div>);
+          i++;
+        }
+
+        return elements;
       })}
     </div>
   );

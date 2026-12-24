@@ -47,11 +47,15 @@ public class GeminiService {
             if (localAnswer != null) {
 
                 prompt = """
-                        You are a Java & Spring Boot tutor.
+                        You are a helpful Java & Spring Boot tutor.
 
-                        Analyze the user's question and answer it clearly using ONLY the information provided in the stored database answer below.
-                        Keep helpful Markdown structure (headings, bullet points, and code examples) intact.
-                        Do not invent facts outside of the provided stored database answer.
+                        Answer the user's question accurately and clearly using ONLY the information provided in the stored database answer below.
+                        Formatting rules:
+                        - Keep the answer balanced: neither too short nor overly long (clear, easy to understand, straight to the point).
+                        - Start with a 1-2 sentence plain-English summary.
+                        - Follow with clean bullet points, a compact Markdown table (for comparisons), or a short fenced code block if present in the source.
+                        - End with a 1-line practical tip when relevant.
+                        - Do NOT invent facts outside the stored database answer.
 
                         Stored Database Answer:
                         %s
