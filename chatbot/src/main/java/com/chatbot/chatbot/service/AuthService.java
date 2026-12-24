@@ -45,4 +45,8 @@ public class AuthService {
 		return "Login successful";
 	}
 
+	public User findByEmail(String email) {
+		return userRepository.findByEmail(email).orElse(null);
+	}
+
 }

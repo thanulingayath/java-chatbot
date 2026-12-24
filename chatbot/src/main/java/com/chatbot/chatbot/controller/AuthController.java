@@ -1,5 +1,7 @@
 package com.chatbot.chatbot.controller;
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.chatbot.chatbot.dto.LoginRequest;
 import com.chatbot.chatbot.dto.RegisterRequest;
+import com.chatbot.chatbot.entity.User;
 import com.chatbot.chatbot.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -31,10 +34,15 @@ public class AuthController {
 	}
 
 	@PostMapping("/login")
-	public ResponseEntity<String> login(@RequestBody LoginRequest request){
-		String response=authService.loginUser(request);
-		if(response.equals("Login successful")) {
-			return ResponseEntity.ok(response);
+	public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+		String response = authService.loginUser(request);
+		if (response.equals("Login successful")) {
+			User user = authService.findByEmail(request.getEmail());
+			return ResponseEntity.ok(Map.of(
+					"message", response,
+					"name", user != null && user.getName() != null ? user.getName() : "",
+					"email", user != null && user.getEmail() != null ? user.getEmail() : request.getEmail(),
+					"role", user != null && user.getRole() != null ? user.getRole() : "USER"));
 		}
 		return ResponseEntity.badRequest().body(response);
 	}

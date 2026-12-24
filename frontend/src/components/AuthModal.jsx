@@ -67,11 +67,22 @@ export default function AuthModal({ onLoginSuccess, theme, onToggleTheme }) {
 
       if (response.ok) {
         if (isLogin) {
+          let userData = null;
+          try {
+            userData = JSON.parse(text);
+          } catch {
+            userData = null;
+          }
+
           setSuccessMsg('Welcome back! Opening your workspace...');
           setTimeout(() => {
             onLoginSuccess({
-              email: formData.email,
-              name: formData.name?.trim() || formData.email.split('@')[0],
+              email: userData?.email || formData.email,
+              name:
+                userData?.name?.trim() ||
+                formData.name?.trim() ||
+                formData.email.split('@')[0],
+              role: userData?.role || 'USER',
             });
           }, 500);
         } else {
