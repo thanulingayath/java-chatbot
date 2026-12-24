@@ -21,6 +21,7 @@ import {
   MessageSquare,
   ExternalLink,
   BookOpen,
+  X,
 } from 'lucide-react';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
@@ -453,6 +454,15 @@ export default function ChatInterface({ user, onLogout, theme, onToggleTheme }) 
                 <div className="sidebar-brand-tag">Advanced Java Studio</div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="icon-btn sidebar-close-btn"
+              title="Close menu"
+              aria-label="Close sidebar"
+            >
+              <X size={17} />
+            </button>
           </div>
 
           <button type="button" onClick={handleNewChat} className="new-chat-btn">

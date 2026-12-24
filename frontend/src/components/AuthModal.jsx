@@ -177,6 +177,14 @@ export default function AuthModal({ onLoginSuccess, theme, onToggleTheme }) {
 
         {/* Right Auth Form */}
         <section className="auth-form-panel">
+          <div className="auth-mobile-brand">
+            <div className="brand-mark brand-mark--sm">
+              <Coffee size={18} />
+            </div>
+            <div className="auth-mobile-brand-name">
+              JavaForge <span>AI</span>
+            </div>
+          </div>
           <h2 className="auth-form-title">{isLogin ? 'Welcome back' : 'Create your account'}</h2>
           <p className="auth-form-sub">
             {isLogin
